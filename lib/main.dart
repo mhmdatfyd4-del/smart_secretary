@@ -326,6 +326,7 @@ class SettingsScreen extends StatefulWidget {
   final bool isProUser; // 👈
   final VoidCallback onUpgrade;
   final VoidCallback onAuthChanged;
+  final VoidCallback onRestore; // 👈 السطر الجديد
 
   final Future<void> Function(
     int hour, int minute, String voiceLevel,
@@ -351,6 +352,7 @@ class SettingsScreen extends StatefulWidget {
     required this.onAuthChanged,
     required this.onSave,
     required this.onSaveSecretary,
+    required this.onRestore, // 👈 السطر الجديد
   });
 
   @override
@@ -1685,6 +1687,39 @@ else
             ),
             onPressed: _hasChanges ? _save : null,
           ),
+          const SizedBox(height: 12),
+Card(
+  elevation: 2,
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  child: ListTile(
+    leading: const Icon(Icons.restore, color: Colors.green, size: 30),
+    title: const Text('استعادة آخر نسخة احتياطية', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+    subtitle: const Text('اضغط لاستعادة كل بياناتك وإعداداتك (بضغطة واحدة)', style: TextStyle(fontSize: 12, color: Colors.grey)),
+    trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Color(0xFF1B2A4A)),
+    onTap: () async {
+      bool? confirm = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('استعادة البيانات'),
+          content: const Text('هل أنت متأكد؟ سيتم استبدال بياناتك الحالية بآخر نسخة محفوظة.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('استعادة', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      );
+      
+      if (confirm == true) {
+        widget.onRestore(); // 👈 هنا بننفذ "السلك" اللي وصلناه
+        if (context.mounted) Navigator.pop(context); // نقفل شاشة الإعدادات عشان يشوف النتيجة
+      }
+    },
+  ),
+),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -3751,7 +3786,131 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
     await prefs.setString('saved_events', json.encode(_specialEvents));
     await prefs.setString('saved_diaries', json.encode(_diaries));
     await prefs.setString('saved_weekly_schedule', json.encode(_weeklySchedule));
+    _autoBackup(); // 👈 السطر الجديد (ده اللي بيخلي البرنامج يحفظ نفسه صامت)
   }
+// 💾 دالة بتعمل نسخة احتياطية صامتة (بتشتغل مع كل حفظ)
+Future<void> _autoBackup() async {
+  try {
+    final directory = await getApplicationDocumentsDirectory();
+    final file = File('${directory.path}/secretary_auto_backup.json');
+    
+    final Map<String, dynamic> backupData = {
+      'tasks': _tasks,
+      'events': _specialEvents,
+      'diaries': _diaries,
+      'weeklySchedule': _weeklySchedule,
+      'adhkarCounts': _adhkarCounts,
+      'tasbeehCount': _tasbeehCount,
+      'tasbeehSubCounts': _tasbeehSubCounts,
+      'settings': {
+        'defaultReminderHour': _settings.defaultReminderHour,
+        'defaultReminderMinute': _settings.defaultReminderMinute,
+        'voiceLevel': _settings.voiceLevel,
+        'greetingEnabled': _settings.greetingEnabled,
+        'adhanAlertEnabled': _settings.adhanAlertEnabled,
+        'showAboveLockScreen': _settings.showAboveLockScreen,
+        'shakeMode': _settings.shakeMode,
+        'muteBeep': _settings.muteBeep,
+        'voiceGender': _settings.voiceGender,
+        'defaultInterval': _settings.defaultInterval,
+        'customWakeWord': _settings.customWakeWord,
+        'wakeWordMode': _settings.wakeWordMode,
+        'wakeWordTrigger': _settings.wakeWordTrigger,
+        'useOverlayAlarm': _settings.useOverlayAlarm,
+        'customGreeting': _settings.customGreeting,
+        'tahajjudAlertEnabled': _settings.tahajjudAlertEnabled,
+        'isDarkMode': _settings.isDarkMode,
+        'salatAlaNabiEnabled': _settings.salatAlaNabiEnabled,
+        'salatAlaNabiInterval': _settings.salatAlaNabiInterval,
+        'stopRecordMode': _settings.stopRecordMode,
+        'snoozeMinutes': _settings.snoozeMinutes,
+        'diaryLockEnabled': _settings.diaryLockEnabled,
+        'diaryPin': _settings.diaryPin,
+        'diarySecurityQuestion': _settings.diarySecurityQuestion,
+        'diarySecurityAnswer': _settings.diarySecurityAnswer,
+      }
+    };
+
+    await file.writeAsString(json.encode(backupData));
+  } catch (e) {
+    debugPrint("Auto Backup Error: $e");
+  }
+}
+
+// 📥 دالة الاستعادة بضغطة واحدة
+Future<void> _oneClickRestore() async {
+  try {
+    final directory = await getApplicationDocumentsDirectory();
+    final file = File('${directory.path}/secretary_auto_backup.json');
+
+    if (!await file.exists()) {
+      _showSnack('مفيش نسخة احتياطية محفوظة!', Colors.orange);
+      return;
+    }
+
+    final content = await file.readAsString();
+    final Map<String, dynamic> data = json.decode(content);
+
+    setState(() {
+      _tasks = List<Map<String, dynamic>>.from(data['tasks'] ?? []);
+      _specialEvents = List<Map<String, dynamic>>.from(data['events'] ?? []);
+      _diaries = Map<String, dynamic>.from(data['diaries'] ?? {});
+      _weeklySchedule = List<Map<String, dynamic>>.from(data['weeklySchedule'] ?? []);
+      _adhkarCounts = Map<String, int>.from(data['adhkarCounts'] ?? {});
+      _tasbeehCount = data['tasbeehCount'] ?? 0;
+      _tasbeehSubCounts = Map<String, int>.from(data['tasbeehSubCounts'] ?? {});
+
+      if (data['settings'] != null) {
+        final s = data['settings'];
+        _settings.defaultReminderHour = s['defaultReminderHour'] ?? 18;
+        _settings.defaultReminderMinute = s['defaultReminderMinute'] ?? 0;
+        _settings.voiceLevel = s['voiceLevel'] ?? 'متوسط';
+        _settings.greetingEnabled = s['greetingEnabled'] ?? true;
+        _settings.adhanAlertEnabled = s['adhanAlertEnabled'] ?? true;
+        _settings.showAboveLockScreen = s['showAboveLockScreen'] ?? false;
+        _settings.shakeMode = s['shakeMode'] ?? 'app_open';
+        _settings.muteBeep = s['muteBeep'] ?? true;
+        _settings.voiceGender = s['voiceGender'] ?? 'ذكر';
+        _settings.defaultInterval = s['defaultInterval'] ?? 'كل 10 ثواني';
+        _settings.customWakeWord = s['customWakeWord'] ?? 'يا سكرتير';
+        _settings.wakeWordMode = s['wakeWordMode'] ?? 'off';
+        _settings.wakeWordTrigger = s['wakeWordTrigger'] ?? 'both';
+        _settings.useOverlayAlarm = s['useOverlayAlarm'] ?? false;
+        _settings.customGreeting = s['customGreeting'] ?? 'أَهْلاً بِكَ {user}. أَنَا {sec} {name}...';
+        _settings.tahajjudAlertEnabled = s['tahajjudAlertEnabled'] ?? false;
+        _settings.isDarkMode = s['isDarkMode'] ?? false;
+        _settings.salatAlaNabiEnabled = s['salatAlaNabiEnabled'] ?? false;
+        _settings.salatAlaNabiInterval = s['salatAlaNabiInterval'] ?? 'كل ساعة';
+        _settings.stopRecordMode = s['stopRecordMode'] ?? 'manual_only';
+        _settings.snoozeMinutes = s['snoozeMinutes'] ?? 5;
+        _settings.diaryLockEnabled = s['diaryLockEnabled'] ?? false;
+        _settings.diaryPin = s['diaryPin'] ?? '';
+        _settings.diarySecurityQuestion = s['diarySecurityQuestion'] ?? '';
+        _settings.diarySecurityAnswer = s['diarySecurityAnswer'] ?? '';
+      }
+    });
+
+    // إعادة الحفظ في الـ SharedPreferences عشان البيانات تثبت
+    await _saveData();
+    await _saveSettings();
+    await _saveAdhkarCounts();
+    
+    // إعادة تحميل الإعدادات والمنبهات من جديد
+    await _loadData(); 
+    
+    _showSnack('تم استعادة النسخة الاحتياطية بنجاح! 🎉', Colors.green);
+  } catch (e) {
+    _showSnack('حدث خطأ أثناء الاستعادة: $e', Colors.red);
+  }
+}
+
+void _showSnack(String msg, Color color) {
+  if (mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), backgroundColor: color),
+    );
+  }
+}
 
   Future<void> _saveSettings() async {
     final prefs = await SharedPreferences.getInstance();
@@ -8107,6 +8266,7 @@ if (repeat == 'مرة واحدة' || !stillExists) {
           currentSecretaryName: _secretaryName,
           currentIsUserMale: _isUserMale,
           isProUser: _isProUser,
+          onRestore: _oneClickRestore,
           onAuthChanged: () {
   _checkProStatus();
   setState(() {});
