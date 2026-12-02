@@ -4866,7 +4866,7 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
     return kept.join(' ').trim();
   }
 
-  Future<void> _processSmartVoiceCommand(String rawCommand)async {
+  Future<void> _processSmartVoiceCommand(String rawCommand) async {
     final userTitle = _userTitle;
     final cmd = _norm(rawCommand);
     final nameNorm = _norm(_secretaryName);
