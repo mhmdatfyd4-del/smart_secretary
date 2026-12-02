@@ -3374,7 +3374,7 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
           final prayerTime = dayPrayers[prayer]!;
           if (prayerTime.isBefore(now)) continue;
 
-          final channelId = 'adhan_channel_${prayer}_v2'; // 👈 v2
+          final channelId = 'adhan_channel_${prayer}_v3'; // 👈 v2
           final channelName = 'تنبيهات الأذان ${names[prayer]}';
 
           final androidDetails = AndroidNotificationDetails(
@@ -6936,224 +6936,230 @@ if (isWritingToDiary) {
       await _speak("لَقِيتْ ${matches.length} مَوَاعِيدْ $_userTitle، حَدِّدْ أَكْتَرْ");
     }
   }
+Future<void> _createAlarmFromVoice(String rawCommand, String cmd) async {
+  final userTitle = _userTitle;
+  final now = DateTime.now();
 
-  Future<void> _createAlarmFromVoice(String rawCommand, String cmd) async {
-    final userTitle = _userTitle;
-    final now = DateTime.now();
+  DateTime? parsedDate = _parseFullDate(cmd);
+  var targetDate = parsedDate ?? now;
+  var explicitDay = parsedDate != null;
 
-    DateTime? parsedDate = _parseFullDate(cmd);
-    var targetDate = parsedDate ?? now;
-    var explicitDay = parsedDate != null;
-
-    bool isSpecificWeekday = false;
-    for (final day in _weekDays) {
-      if (_hasAny(cmd, _dayKeywords[day] ?? [day])) {
-        isSpecificWeekday = true;
-        break;
-      }
+  bool isSpecificWeekday = false;
+  for (final day in _weekDays) {
+    if (_hasAny(cmd, _dayKeywords[day] ?? [day])) {
+      isSpecificWeekday = true;
+      break;
     }
-
-    final parsedHour = _parseHour(cmd);
-    if (parsedHour == null) {
-      _pendingVoiceAction = 'alarm_time';
-      _pendingRawCommand = rawCommand;
-      _pendingActionTimer?.cancel();
-      _pendingActionTimer = Timer(const Duration(seconds: 15), () {
-        _pendingVoiceAction = null;
-        _pendingRawCommand = null;
-      });
-      await _speak("فِي أَيِّ سَاعَة $_userTitle؟");
-      _listenVoiceCommand();
-      return;
-    }
-    var hour = parsedHour;
-    final minute = _parseMinute(cmd);
-    final isMorning = _hasAny(cmd, ['صباح', 'الصبح', 'فجر', 'صبح']);
-    final isEvening = _hasAny(cmd, ['مساء', 'بالليل', 'الليل', 'الظهر', 'العصر', 'المغرب', 'العشاء']);
-    final isNoon = cmd.contains('الظهر');
-    final isWake = cmd.contains('صحيني');
-    if (hour < 12) {
-      if (isEvening && !(isNoon && hour >= 10)) {
-        hour += 12;
-      } else if (!isMorning && !isEvening && explicitDay && !isWake && hour >= 1 && hour <= 5) {
-        hour += 12;
-      }
-    }
-    var scheduled = DateTime(targetDate.year, targetDate.month, targetDate.day, hour, minute);
-    if (!isMorning && !isEvening && !explicitDay && hour < 12 && scheduled.isBefore(now)) {
-      final alt = scheduled.add(const Duration(hours: 12));
-      if (alt.isAfter(now)) scheduled = alt;
-    }
-
-    if (scheduled.isBefore(now)) {
-      if (isSpecificWeekday && explicitDay) {
-        scheduled = scheduled.add(const Duration(days: 7));
-      } else {
-        scheduled = scheduled.add(const Duration(days: 1));
-      }
-    }
-
-    final repeatType = _parseRepeatType(cmd);
-    final intervalType = _parseIntervalType(cmd);
-    final customDays = _parseCustomDays(cmd);
-
-    var selectedSound = _parseSoundFromVoice(cmd);
-    if (selectedSound == 'use_default') {
-      final prefs = await SharedPreferences.getInstance();
-      selectedSound = prefs.getString('default_alarm_sound');
-    } else if (selectedSound == 'secretary') {
-      selectedSound = null;
-    }
-
-    final strip = <String>{
-      'لا', 'لأ', 'لاء', 'أقصد', 'اقصد', 'يعني', 'قصدي',
-      'اللي', 'الجاي', 'القادم', 'ده', 'دي', 'بعده', 'بعدها', 'بعدهم', 'بعدكم', 'بعدنا',
-      'اظبطلي', 'اضبطلي', 'اظبطيلي', 'اضبطيلي', 'اظبط', 'اضبط', 'اظبطي', 'اضبطي',
-      'ظبط', 'ضبط', 'ظبطي', 'ضبطي', 'ظبطلي', 'ضبطلي', 'ظبطيلي', 'ضبطيلي',
-      'منبه', 'منبّه', 'المنبه',
-      'فكرني', 'فكريني', 'ذكرني', 'ذكريني', 'نبهني', 'نبهيني',
-      'تذكير', 'تذكيري', 'تذكيرى', 'سجل', 'سجلي', 'عندك', 'ورايا', 'ورايه',
-      'عايز', 'عاوز', 'عايزة', 'عاوزة',
-      'صحيني', 'صحوني', 'صحى', 'صحي', 'صحيلي', 'علمني', 'علميني',
-      'حطلي', 'حطلى', 'حطيلي', 'حطني', 'حطيني',
-      'اعمللي', 'اعملي', 'اعمللى', 'اعمليلي', 'اعملى',
-      'دبرلي', 'دبريلي', 'دبرلى', 'دبرى',
-      'رتبلي', 'رتبيلي', 'رتبلى', 'رتبى',
-      'جهزلي', 'جهزيلي', 'جهزلى', 'جهزى',
-      'خلي', 'خليكي', 'فاكرة', 'فاكر', 'بالك', 'خد', 'خدي',
-      'افتكرني', 'افتكريني', 'ابقي', 'ابقى', 'لو سمحت', 'لو',
-      'الساعه', 'ساعه', 'الساعة', 'ساعة', 'الصبح', 'صباحا', 'صباحاً', 'صبحا', 'الفجر', 'فجر',
-      'مساء', 'مساءً', 'بالليل', 'الليل', 'ليلا',
-      'الظهر', 'ظهرا', 'العصر', 'عصرا', 'المغرب', 'العشاء', 'العشا',
-      'بكره', 'غدا', 'غداً', 'بعد', 'النهاردة', 'النهارده', 'اليوم',
-      'ونص', 'وربع', 'وثلث', 'الا ربع', 'إلا ربع',
-      'كل يوم', 'يومي', 'يوميا', 'يومياً', 'كل اسبوع', 'اسبوعي', 'اسبوعيا',
-      'كل شهر', 'شهري', 'شهريا',
-      'السبت', 'سبت', 'الاحد', 'الأحد', 'حد', 'الاتنين', 'الاثنين', 'اتنين',
-      'التلات', 'الثلاثاء', 'تلات', 'الاربع', 'الأربعاء', 'اربع',
-      'الخميس', 'خميس', 'الجمعه', 'الجمعة', 'جمعه', 'جمعة', 'و',
-      'كل', 'عشر', 'عشره', 'عشرين', 'تلاتين', 'خمس', 'خمسه',
-      'ثواني', 'ثانيه', 'ثانية', 'دقيقه', 'دقيقة', 'دقيقتين', 'دقايق',
-      '10', '20', '30', '3', '5', 'يا', 'من فضلك', 'بليز', 'اني', 'ان', 'انى', 'أن',
-      'على', 'علي', 'في', 'فى', 'عند', 'عندي', 'عندى',
-      'يكون', 'تكون', 'يبقى', 'تبقى', 'مره', 'مرة', 'واحده', 'واحدة', 'بس', 'كفايه', 'كفاية', 'مش محتاج',
-      'موعد', 'ميعاد', 'الميعاد', 'الموعد',
-      'لي', 'لى', 'عليه',
-      'ضيفلي', 'ضيفيلي', 'ضيف', 'ضيفي', 'أضفلي', 'اضفلي', 'أضيفلي', 'اضيفلي',
-      'عايز اضيف', 'عايز أضيف', 'عايزة اضيف', 'عايزة أضيف',
-      'عاوز اضيف', 'عاوز أضيف', 'عاوزة اضيف', 'عاوزة أضيف',
-      'يوم السبت', 'يوم الاحد', 'يوم الأحد', 'يوم الاتنين', 'يوم الاثنين',
-      'يوم التلات', 'يوم الثلاثاء', 'يوم الاربع', 'يوم الأربعاء',
-      'يوم الخميس', 'يوم الجمعه', 'يوم الجمعة', 'يوم الحد',
-      'بصوت', 'بنغمة', 'نغمة', 'صوت', 'مرعب', 'ايفون', 'آيفون', 'مشهور', 'صحيان', 'قوي', 'السكرتير', 'السكرتيرة', 'الافتراضي',
-    };
-    final nameNorm = _norm(_secretaryName);
-    final kept = <String>[];
-    bool hourTokenRemoved = false;
-    for (final t in rawCommand.split(RegExp(r'\s+'))) {
-      final n = _norm(t);
-      if (n.isEmpty) continue;
-      if (strip.contains(n) || n == nameNorm) continue;
-      if (RegExp(r'^\d{1,2}(:\d{2})?$').hasMatch(n)) continue;
-      if (!hourTokenRemoved && _hourWords.containsKey(n)) {
-        hourTokenRemoved = true;
-        continue;
-      }
-      if (_hourWords.containsKey(n)) continue;
-      kept.add(t);
-    }
-    var cleanTitle = kept.join(' ').trim();
-    if (cleanTitle.isEmpty) cleanTitle = isWake ? 'الاستيقاظ' : 'مهمة تذكيرية';
-    final formattedDate = DateFormat('yyyy-MM-dd').format(scheduled);
-    final formattedTime = DateFormat('hh:mm a', 'ar').format(scheduled);
-
-    final alarmId = DateTime.now().millisecondsSinceEpoch % 1000000;
-
-    final existingConflict = _tasks.any((t) =>
-        t['date'] == formattedDate &&
-        t['time'] == formattedTime);
-
-    if (existingConflict) {
-      _pendingConflictTaskData = {
-        'date': formattedDate, 'task': cleanTitle, 'time': formattedTime,
-        'alarm': true, 'scheduled': scheduled.toIso8601String(),
-        'repeat': repeatType, 'repeatInterval': intervalType, 'customDays': customDays,
-        'sound': selectedSound,
-        'alarmId': alarmId,
-      };
-      _pendingConflictTaskIndex = null;
-      _pendingVoiceAction = 'confirm_time_conflict';
-
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (conflictCtx) {
-          _conflictDialogContext = conflictCtx;
-          return AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-            title: const Text('⚠️ تنبيه هام', style: TextStyle(fontWeight: FontWeight.bold)),
-            content: const Text('فيه موعد تاني في نفس الوقت، تحب أحفظ الاتنين ولا ألغي؟', style: TextStyle(fontSize: 16)),
-            actions: [
-              TextButton(
-                onPressed: () => _handleConflictResolution(false),
-                child: const Text('إلغاء', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1B2A4A)),
-                onPressed: () => _handleConflictResolution(true),
-                child: const Text('حفظ الاتنين', style: TextStyle(color: Colors.white)),
-              ),
-            ],
-          );
-        },
-      ).then((_) { _conflictDialogContext = null; });
-
-      _pendingActionTimer?.cancel();
-      _pendingActionTimer = Timer(const Duration(seconds: 15), () {
-        if (_pendingVoiceAction == 'confirm_time_conflict') {
-          _handleConflictResolution(false);
-          _speak("مَعْلِشْ $_userTitle، تَمَّ إِلْغَاءُ الحِفْظِ عَشَانْ مَكَتَبْتِشْ رَدْ.");
-        }
-      });
-
-      await _speak("فِيهْ مَوْعِدْ تَانِي فِي نَفْسْ الوَقْتْ $_userTitle، تِحِبْ أَحْفَظْ الاتنين ولا أَلْغِي؟");
-      _listenVoiceCommand();
-      return;
-    }
-
-    setState(() {
-      _selectedDate = scheduled;
-      _currentIndex = 0;
-      _tasks.add({
-        'date': formattedDate, 'task': cleanTitle, 'time': formattedTime,
-        'alarm': true, 'scheduled': scheduled.toIso8601String(),
-        'repeat': repeatType, 'repeatInterval': intervalType, 'customDays': customDays,
-        'sound': selectedSound,
-        'alarmId': alarmId,
-      });
-    });
-    _saveData();
-    _scheduleContinuousAlarm(cleanTitle, scheduled, repeatType, intervalType, customDays, soundUri: selectedSound, alarmId: alarmId);
-
-    final h12 = scheduled.hour % 12 == 0 ? 12 : scheduled.hour % 12;
-    final minuteText = scheduled.minute > 0 ? ' و ${scheduled.minute} دقيقة' : '';
-    final periodText = scheduled.hour >= 12 ? 'مَسَاءً' : 'صَبَاحاً';
-    String repeatText = '';
-    if (repeatType != 'مرة واحدة') {
-      repeatText = '، $repeatType';
-      if (repeatType == 'مخصص' && customDays.isNotEmpty) {
-        repeatText += ' (${customDays.join("، ")})';
-      }
-    }
-    String intervalText = '';
-    if (intervalType != 'بدون تنبيه') {
-      intervalText = '، وَالتَّنْبِيهُ المُسْتَمِرُّ $intervalType';
-    }
-    final soundText = selectedSound == null ? "بِصَوْتِ السِّكْرِتِير" : "عَلَى ${_getSoundName(selectedSound)}";
-
-    final dayName = DateFormat('EEEE', 'ar').format(scheduled);
-    await _speak("تَمَّ التَّنْفِيذ $_userTitle! تَمَّ تَسْجِيل: $cleanTitle، يَوْمْ $dayName، السَّاعَة $h12$minuteText $periodText$repeatText$intervalText، $soundText.");
   }
+
+  final parsedHour = _parseHour(cmd);
+  if (parsedHour == null) {
+    _pendingVoiceAction = 'alarm_time';
+    _pendingRawCommand = rawCommand;
+    _pendingActionTimer?.cancel();
+    _pendingActionTimer = Timer(const Duration(seconds: 15), () {
+      _pendingVoiceAction = null;
+      _pendingRawCommand = null;
+    });
+    await _speak("فِي أَيِّ سَاعَة $userTitle؟");
+    _listenVoiceCommand();
+    return;
+  }
+  var hour = parsedHour;
+  final minute = _parseMinute(cmd);
+  final isMorning = _hasAny(cmd, ['صباح', 'الصبح', 'فجر', 'صبح']);
+  final isEvening = _hasAny(cmd, ['مساء', 'بالليل', 'الليل', 'الظهر', 'العصر', 'المغرب', 'العشاء']);
+  final isNoon = cmd.contains('الظهر');
+  final isWake = cmd.contains('صحيني');
+  if (hour < 12) {
+    if (isEvening && !(isNoon && hour >= 10)) {
+      hour += 12;
+    } else if (!isMorning && !isEvening && explicitDay && !isWake && hour >= 1 && hour <= 5) {
+      hour += 12;
+    }
+  }
+  var scheduled = DateTime(targetDate.year, targetDate.month, targetDate.day, hour, minute);
+  if (!isMorning && !isEvening && !explicitDay && hour < 12 && scheduled.isBefore(now)) {
+    final alt = scheduled.add(const Duration(hours: 12));
+    if (alt.isAfter(now)) scheduled = alt;
+  }
+
+  if (scheduled.isBefore(now)) {
+    if (isSpecificWeekday && explicitDay) {
+      scheduled = scheduled.add(const Duration(days: 7));
+    } else {
+      scheduled = scheduled.add(const Duration(days: 1));
+    }
+  }
+
+  final repeatType = _parseRepeatType(cmd);
+  final intervalType = _parseIntervalType(cmd);
+  final customDays = _parseCustomDays(cmd);
+
+  var selectedSound = _parseSoundFromVoice(cmd);
+  if (selectedSound == 'use_default') {
+    final prefs = await SharedPreferences.getInstance();
+    selectedSound = prefs.getString('default_alarm_sound');
+  } else if (selectedSound == 'secretary') {
+    selectedSound = null;
+  }
+
+  // قائمة الفلترة الذكية الخاصة بك
+  final strip = <String>{
+    'لا', 'لأ', 'لاء', 'أقصد', 'اقصد', 'يعني', 'قصدي',
+    'اللي', 'الجاي', 'القادم', 'ده', 'دي', 'بعده', 'بعدها', 'بعدهم', 'بعدكم', 'بعدنا',
+    'اظبطلي', 'اضبطلي', 'اظبطيلي', 'اضبطيلي', 'اظبط', 'اضبط', 'اظبطي', 'اضبطي',
+    'ظبط', 'ضبط', 'ظبطي', 'ضبطي', 'ظبطلي', 'ضبطلي', 'ظبطيلي', 'ضبطيلي',
+    'منبه', 'منبّه', 'المنبه',
+    'فكرني', 'فكريني', 'ذكرني', 'ذكريني', 'نبهني', 'نبهيني',
+    'تذكير', 'تذكيري', 'تذكيرى', 'سجل', 'سجلي', 'عندك', 'ورايا', 'ورايه',
+    'عايز', 'عاوز', 'عايزة', 'عاوزة',
+    'صحيني', 'صحوني', 'صحى', 'صحي', 'صحيلي', 'علمني', 'علميني',
+    'حطلي', 'حطلى', 'حطيلي', 'حطني', 'حطيني',
+    'اعمللي', 'اعملي', 'اعمللى', 'اعمليلي', 'اعملى',
+    'دبرلي', 'دبريلي', 'دبرلى', 'دبرى',
+    'رتبلي', 'رتبيلي', 'رتبلى', 'رتبى',
+    'جهزلي', 'جهزيلي', 'جهزلى', 'جهزى',
+    'خلي', 'خليكي', 'فاكرة', 'فاكر', 'بالك', 'خد', 'خدي',
+    'افتكرني', 'افتكريني', 'ابقي', 'ابقى', 'لو سمحت', 'لو',
+    'الساعه', 'ساعه', 'الساعة', 'ساعة', 'الصبح', 'صباحا', 'صباحاً', 'صبحا', 'الفجر', 'فجر',
+    'مساء', 'مساءً', 'بالليل', 'الليل', 'ليلا',
+    'الظهر', 'ظهرا', 'العصر', 'عصرا', 'المغرب', 'العشاء', 'العشا',
+    'بكره', 'غدا', 'غداً', 'بعد', 'النهاردة', 'النهارده', 'اليوم',
+    'ونص', 'وربع', 'وثلث', 'الا ربع', 'إلا ربع',
+    'كل يوم', 'يومي', 'يوميا', 'يومياً', 'كل اسبوع', 'اسبوعي', 'اسبوعيا',
+    'كل شهر', 'شهري', 'شهريا',
+    'السبت', 'سبت', 'الاحد', 'الأحد', 'حد', 'الاتنين', 'الاثنين', 'اتنين',
+    'التلات', 'الثلاثاء', 'تلات', 'الاربع', 'الأربعاء', 'اربع',
+    'الخميس', 'خميس', 'الجمعه', 'الجمعة', 'جمعه', 'جمعة', 'و',
+    'كل', 'عشر', 'عشره', 'عشرين', 'تلاتين', 'خمس', 'خمسه',
+    'ثواني', 'ثانيه', 'ثانية', 'دقيقه', 'دقيقة', 'دقيقتين', 'دقايق',
+    '10', '20', '30', '3', '5', 'يا', 'من فضلك', 'بليز', 'اني', 'ان', 'انى', 'أن',
+    'على', 'علي', 'في', 'فى', 'عند', 'عندي', 'عندى',
+    'يكون', 'تكون', 'يبقى', 'تبقى', 'مره', 'مرة', 'واحده', 'واحدة', 'بس', 'كفايه', 'كفاية', 'مش محتاج',
+    'موعد', 'ميعاد', 'الميعاد', 'الموعد',
+    'لي', 'لى', 'عليه',
+    'ضيفلي', 'ضيفيلي', 'ضيف', 'ضيفي', 'أضفلي', 'اضفلي', 'أضيفلي', 'اضيفلي',
+    'عايز اضيف', 'عايز أضيف', 'عايزة اضيف', 'عايزة أضيف',
+    'عاوز اضيف', 'عاوز أضيف', 'عاوزة اضيف', 'عاوزة أضيف',
+    'يوم السبت', 'يوم الاحد', 'يوم الأحد', 'يوم الاتنين', 'يوم الاثنين',
+    'يوم التلات', 'يوم الثلاثاء', 'يوم الاربع', 'يوم الأربعاء',
+    'يوم الخميس', 'يوم الجمعه', 'يوم الجمعة', 'يوم الحد',
+    'بصوت', 'بنغمة', 'نغمة', 'صوت', 'مرعب', 'ايفون', 'آيفون', 'مشهور', 'صحيان', 'قوي', 'السكرتير', 'السكرتيرة', 'الافتراضي',
+  };
+  
+  final nameNorm = _norm(_secretaryName);
+  final kept = <String>[];
+  bool hourTokenRemoved = false;
+  
+  for (final t in rawCommand.split(RegExp(r'\s+'))) {
+    final n = _norm(t);
+    if (n.isEmpty) continue;
+    if (strip.contains(n) || n == nameNorm) continue;
+    if (RegExp(r'^\d{1,2}(:\d{2})?$').hasMatch(n)) continue;
+    if (!hourTokenRemoved && _hourWords.containsKey(n)) {
+      hourTokenRemoved = true;
+      continue;
+    }
+    if (_hourWords.containsKey(n)) continue;
+    kept.add(t);
+  }
+  
+  var cleanTitle = kept.join(' ').trim();
+  if (cleanTitle.isEmpty) cleanTitle = isWake ? 'مهمة تذكيرية' : 'الاستيقاظ';
+
+  final formattedDate = DateFormat('yyyy-MM-dd').format(scheduled);
+  final formattedTime = DateFormat('hh:mm a', 'ar').format(scheduled);
+
+  final alarmId = DateTime.now().millisecondsSinceEpoch % 1000000;
+
+  // فحص التعارض
+  final existingConflict = _tasks.any((t) =>
+      t['date'] == formattedDate &&
+      t['time'] == formattedTime);
+
+  if (existingConflict) {
+    _pendingConflictTaskData = {
+      'date': formattedDate, 'task': cleanTitle, 'time': formattedTime,
+      'alarm': true, 'scheduled': scheduled.toIso8601String(),
+      'repeat': repeatType, 'repeatInterval': intervalType, 'customDays': customDays,
+      'sound': selectedSound,
+      'alarmId': alarmId,
+    };
+    _pendingConflictTaskIndex = null;
+    _pendingVoiceAction = 'confirm_time_conflict';
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (conflictCtx) {
+        _conflictDialogContext = conflictCtx;
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          title: const Text('⚠️ تنبيه هام', style: TextStyle(fontWeight: FontWeight.bold)),
+          content: const Text('فيه موعد تاني في نفس الوقت، تحب أحفظ الاتنين ولا ألغي؟', style: TextStyle(fontSize: 14)),
+          actions: [
+            TextButton(
+              onPressed: () => _handleConflictResolution(false),
+              child: const Text('إلغاء', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1B2A4A)),
+              onPressed: () => _handleConflictResolution(true),
+              child: const Text('حفظ الاتنين', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    ).then((_) { _conflictDialogContext = null; });
+
+    _pendingActionTimer?.cancel();
+    _pendingActionTimer = Timer(const Duration(seconds: 15), () {
+      if (_pendingVoiceAction == 'confirm_time_conflict') {
+        _handleConflictResolution(false);
+        _speak("معلش $userTitle، مكتتبش عشان الحفظ إتألغى.");
+      }
+    });
+
+    await _speak("فيه موعد تاني في نفس الوقت $userTitle، تحب أحفظ الاتنين ولا ألغي؟");
+    _listenVoiceCommand();
+    return;
+  }
+
+  setState(() {
+    _selectedDate = scheduled;
+    _currentIndex = 0;
+    _tasks.add({
+      'date': formattedDate, 'task': cleanTitle, 'time': formattedTime,
+      'alarm': true, 'scheduled': scheduled.toIso8601String(),
+      'repeat': repeatType, 'repeatInterval': intervalType, 'customDays': customDays,
+      'sound': selectedSound,
+      'alarmId': alarmId,
+    });
+  });
+  
+  _saveData();
+  _scheduleContinuousAlarm(cleanTitle, scheduled, repeatType, intervalType, customDays, soundUri: selectedSound, alarmId: alarmId);
+
+  final h12 = scheduled.hour % 12 == 0 ? 12 : scheduled.hour % 12;
+  final minuteText = scheduled.minute > 0 ? ' و ${scheduled.minute} دقيقة' : '';
+  final periodText = scheduled.hour >= 12 ? 'مَسَاءً' : 'صَبَاحاً';
+  String repeatText = '';
+  if (repeatType != 'مرة واحدة') {
+    repeatText = '، $repeatType';
+    if (repeatType == 'مخصص' && customDays.isNotEmpty) {
+      repeatText += ' (${customDays.join("، ")})';
+    }
+  }
+  String intervalText = '';
+  if (intervalType != 'بدون تنبيه') {
+    intervalText = '، وَالتَّنْبِيهُ المُسْتَمِرُّ $intervalType';
+  }
+  final soundText = selectedSound == null ? "بِصَوْتِ السِّكْرِتِير" : "عَلَى ${_getSoundName(selectedSound)}";
+
+  final dayName = DateFormat('EEEE', 'ar').format(scheduled);
+  await _speak("تَمَّ التَّنْفِيذ $_userTitle! تَمَّ تَسْجِيل: $cleanTitle، يَوْمْ $dayName، السَّاعَة $h12$minuteText $periodText$repeatText$intervalText، $soundText.");
+}
 
   int _getIntervalSeconds(String interval) {
     switch (interval) {
@@ -7320,7 +7326,7 @@ if (isWritingToDiary) {
     final tzTime = tz.TZDateTime.from(scheduledDateTime, tz.local);
 
     final androidDetails = AndroidNotificationDetails(
-      'secretary_alarm_bg_v6',
+      'secretary_alarm_bg_v7',
       'منبه السكرتير (خلفية)',
       channelDescription: 'لضمان استقرار المنبه في الخلفية',
       importance: Importance.low,
@@ -7447,9 +7453,9 @@ if (scheduled.isBefore(DateTime.now().subtract(const Duration(minutes: 2)))) {
 
     void speakAlert() {
   if (_isInBackground) return;
-  // لو الصوت مخصص أو منبه الهاتف، التطبيق ميتكلمش
-  if (!hasCustomSound && soundUri != 'system_alarm') {
-    _speak("حَانَ الآنَ مَوْعِدُ: $displayTitle");
+  // ✅ الشرط الدقيق: السكرتير يتكلم فقط لو النغمة المختارة هي "صوت السكرتير" (null أو default)
+  if (soundUri == null || soundUri == 'default') {
+    _speak("حان الآن موعد: $displayTitle");
   }
   HapticFeedback.vibrate();
     }
@@ -7922,7 +7928,7 @@ if (repeat == 'مرة واحدة' || !stillExists) {
       final finalSound = event['sound'] ?? prefs.getString('default_event_sound');
 
       final androidDetails = AndroidNotificationDetails(
-        'event_channel_v1', 'تنبيهات المناسبات',
+        'event_channel_v2', 'تنبيهات المناسبات',
         channelDescription: 'تنبيهات المناسبات السنوية',
         importance: Importance.max, priority: Priority.max,
         playSound: true,
