@@ -1815,15 +1815,17 @@ else
                           _diarySecurityAnswer = keepA;
                         });
 
-                                              await widget.onSave(
+                                                                                          await widget.onSave(
                         18, 0, 'متوسط',
                         true, true, 1.0,
-                        false, 'app_open', false, 'ذكر',
-                        'كل 10 ثواني', 'يا سكرتير', 'off', 'both',
-                        true, '', false, false, null,
+                        false, 'app_open', 'ذكر',
+                        'كل 10 ثواني', 'off', 'both',
+                        true, false, false,
+                        'أهلاً بك {user}. {sec} {name} أنا هنا في أي وقت لأكون في خدمتك.',
                         'manual_only',
                         5, keepLock, keepPin, keepQ, keepA,
                       );
+
 
                         await widget.onSaveSecretary('محمد', 'ذكر');
 
