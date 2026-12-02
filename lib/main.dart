@@ -4866,7 +4866,7 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
     return kept.join(' ').trim();
   }
 
-  Future<void> _processSmartVoiceCommand(String rawCommand) async {
+  Future<void> _processSmartVoiceCommand(String rawCommand)async {
     final userTitle = _userTitle;
     final cmd = _norm(rawCommand);
     final nameNorm = _norm(_secretaryName);
@@ -5619,7 +5619,21 @@ if (isDiaryLocked && isDiaryRelatedCommand) {
       }
       if (hour < 12 && _hasAny(cmd, ['مساء', 'بالليل', 'الليل'])) hour += 12;
 
-      final newEvent = {'title': title, 'detail': 'مناسبة سنوية', 'phone': '', 'advanceReminder': advance, 'eventDate': parsedEventDate.toIso8601String(), 'reminderHour': hour, 'reminderMinute': minute, 'repeatInterval': 'مرة واحدة', 'repeatType': 'سنوي', 'sound': 'default'};
+// 👈 فهم التكرار والنغمة للمناسبة
+String repeatType = 'سنوي';
+if (_hasAny(cmd, ['شهري', 'كل شهر'])) repeatType = 'شهري';
+else if (_hasAny(cmd, ['أسبوعي', 'كل أسبوع'])) repeatType = 'أسبوعي';
+
+var selectedSound = _parseSoundFromVoice(cmd);
+if (selectedSound == 'use_default') selectedSound = null;
+else if (selectedSound == 'secretary') selectedSound = 'default';
+
+final newEvent = {
+  'title': title, 'detail': 'مناسبة', 'phone': '', 
+  'advanceReminder': advance, 'eventDate': parsedEventDate.toIso8601String(), 
+  'reminderHour': hour, 'reminderMinute': minute, 
+  'repeatInterval': 'مرة واحدة', 'repeatType': repeatType, 'sound': selectedSound
+};
       setState(() { _specialEvents.add(newEvent); }); _sortByTime(_specialEvents); _saveData(); _scheduleEventReminder(newEvent);
       final formattedHour = hour % 12 == 0 ? 12 : hour % 12;
       final period = hour >= 12 ? 'مَسَاءً' : 'صَبَاحاً';
