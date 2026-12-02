@@ -244,7 +244,6 @@ class AppSettings {
   String wakeWordMode;
   String wakeWordTrigger;
   bool useOverlayAlarm;
-  bool isKidsMode;
   String customGreeting;
   bool tahajjudAlertEnabled;
   bool isDarkMode;
@@ -276,7 +275,6 @@ class AppSettings {
     this.wakeWordMode = 'off',
     this.wakeWordTrigger = 'both',
     this.useOverlayAlarm = false,
-    this.isKidsMode = false,
     this.customGreeting = 'أَهْلاً بِكَ {user}. أَنَا {sec} {name}، هُزَّ الهَاتِفَ فِي أَيِّ وَقْتٍ لِأَكُونَ فِي خِدْمَتِكَ.',
     this.tahajjudAlertEnabled = false,
     this.isDarkMode = false,
@@ -336,7 +334,7 @@ class SettingsScreen extends StatefulWidget {
     String defaultInterval, String customWakeWord,
     String wakeWordMode, String wakeWordTrigger,
     bool muteBeep, bool useOverlayAlarm,
-    bool isKidsMode, String customGreeting, bool tahajjudAlertEnabled, bool isDarkMode, String? customImagePath,
+    String customGreeting, bool tahajjudAlertEnabled, bool isDarkMode, String? customImagePath,
     String stopRecordMode,
     int snoozeMinutes, bool diaryLockEnabled, String diaryPin, String diarySecurityQuestion, String diarySecurityAnswer,
   ) onSave;
@@ -375,7 +373,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late String _wakeWordMode;
   late String _wakeWordTrigger;
   late bool _useOverlayAlarm;
-  late bool _isKidsMode;
   late bool _tahajjudAlertEnabled;
   late bool _isDarkMode;
   String? _customImagePath;
@@ -416,7 +413,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late String _origWakeWordMode;
   late String _origWakeWordTrigger;
   late bool _origUseOverlayAlarm;
-  late bool _origIsKidsMode;
   late String _origCustomGreeting;
   late bool _origTahajjudAlertEnabled;
   late bool _origIsDarkMode;
@@ -454,7 +450,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _wakeWordTrigger = widget.settings.wakeWordTrigger;
     _wakeWordController.text = widget.settings.customWakeWord;
     _useOverlayAlarm = widget.settings.useOverlayAlarm;
-    _isKidsMode = widget.settings.isKidsMode;
     _tahajjudAlertEnabled = widget.settings.tahajjudAlertEnabled;
     _isDarkMode = widget.settings.isDarkMode;
     _customGreetingController.text = widget.settings.customGreeting;
@@ -495,7 +490,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _origWakeWordMode = _wakeWordMode;
     _origWakeWordTrigger = _wakeWordTrigger;
     _origUseOverlayAlarm = _useOverlayAlarm;
-    _origIsKidsMode = _isKidsMode;
     _origCustomGreeting = _customGreetingController.text;
     _origTahajjudAlertEnabled = _tahajjudAlertEnabled;
     _origIsDarkMode = _isDarkMode;
@@ -678,7 +672,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _wakeWordTrigger != _origWakeWordTrigger ||
         _wakeWordController.text != widget.settings.customWakeWord ||
         _useOverlayAlarm != _origUseOverlayAlarm ||
-        _isKidsMode != _origIsKidsMode ||
         _customGreetingController.text != _origCustomGreeting ||
         _tahajjudAlertEnabled != _origTahajjudAlertEnabled ||
         _isDarkMode != _origIsDarkMode ||
@@ -718,7 +711,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _showAboveLockScreen, _shakeMode, _voiceGender,
       _defaultInterval, _wakeWordController.text.trim(), _wakeWordMode, _wakeWordTrigger,
       _muteBeep, _useOverlayAlarm,
-      _isKidsMode, _customGreetingController.text.trim(), _tahajjudAlertEnabled, _isDarkMode, _customImagePath,
+      _customGreetingController.text.trim(), _tahajjudAlertEnabled, _isDarkMode, _customImagePath,
       _stopRecordMode,
       _snoozeMinutes, _diaryLockEnabled, _diaryPin, _diarySecurityQuestion, _diarySecurityAnswer,
     );
@@ -1724,7 +1717,6 @@ else
                       _wakeWordTrigger = _origWakeWordTrigger;
                       _wakeWordController.text = widget.settings.customWakeWord;
                       _useOverlayAlarm = _origUseOverlayAlarm;
-                      _isKidsMode = _origIsKidsMode;
                       _customGreetingController.text = _origCustomGreeting;
                       _tahajjudAlertEnabled = _origTahajjudAlertEnabled;
                       _isDarkMode = _origIsDarkMode;
@@ -1803,7 +1795,6 @@ else
                           _wakeWordMode = 'off';
                           _wakeWordTrigger = 'both';
                           _wakeWordController.text = 'يا سكرتير';
-                          _isKidsMode = false;
                           _tahajjudAlertEnabled = false;
                           _isDarkMode = false;
                           _useOverlayAlarm = false;
@@ -3720,7 +3711,6 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
     _settings.wakeWordMode = prefs.getString('wake_word_mode') ?? 'off';
     _settings.wakeWordTrigger = prefs.getString('wake_word_trigger') ?? 'both';
     _settings.useOverlayAlarm = prefs.getBool('use_overlay_alarm') ?? false;
-    _settings.isKidsMode = prefs.getBool('is_kids_mode') ?? false;
     _settings.customGreeting = prefs.getString('custom_greeting') ?? 'أَهْلاً بِكَ {user}. أَنَا {sec} {name}، هُزَّ الهَاتِفَ فِي أَيِّ وَقْتٍ لِأَكُونَ فِي خِدْمَتِكَ.';
     _settings.tahajjudAlertEnabled = prefs.getBool('tahajjud_alert_enabled') ?? false;
     _settings.isDarkMode = prefs.getBool('is_dark_mode') ?? false;
@@ -3778,7 +3768,6 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
     await prefs.setString('wake_word_mode', _settings.wakeWordMode);
     await prefs.setString('wake_word_trigger', _settings.wakeWordTrigger);
     await prefs.setBool('use_overlay_alarm', _settings.useOverlayAlarm);
-    await prefs.setBool('is_kids_mode', _settings.isKidsMode);
     await prefs.setString('custom_greeting', _settings.customGreeting);
     await prefs.setBool('tahajjud_alert_enabled', _settings.tahajjudAlertEnabled);
     await prefs.setBool('is_dark_mode', _settings.isDarkMode);
@@ -4097,8 +4086,6 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
 
         greeting = greeting.replaceAll('{sec}', _secWord).replaceAll('{name}', _secretaryName);
 
-        if (_settings.isKidsMode) greeting = "أَهْلاً يَا بَطَل! أَنَا صَدِيقُكَ $_secWord، هَنُسَاعِدَكْ نِلْعَبْ وَنِتْعَلِّمْ مَعْ بَعْض.";
-        await _tts.speak(greeting);
       }
     } catch (_) {}
   }
@@ -8120,7 +8107,7 @@ if (repeat == 'مرة واحدة' || !stillExists) {
               }
             )));
           },
-          onSave: (hour, minute, voiceLevel, greeting, adhan, ttsVol, showLock, shakeMode, voiceGender, defaultInterval, customWakeWord, wakeWordMode, wakeWordTrigger, muteBeep, useOverlayAlarm, isKidsMode, customGreeting, tahajjudAlertEnabled, isDarkMode, customImagePath, stopRecordMode, snoozeMinutes, diaryLockEnabled, diaryPin, diarySecurityQuestion, diarySecurityAnswer) async {
+          onSave: (hour, minute, voiceLevel, greeting, adhan, ttsVol, showLock, shakeMode, voiceGender, defaultInterval, customWakeWord, wakeWordMode, wakeWordTrigger, muteBeep, useOverlayAlarm, customGreeting, tahajjudAlertEnabled, isDarkMode, customImagePath, stopRecordMode, snoozeMinutes, diaryLockEnabled, diaryPin, diarySecurityQuestion, diarySecurityAnswer) async {
             setState(() {
               _settings.defaultReminderHour = hour;
               _settings.defaultReminderMinute = minute;
@@ -8137,7 +8124,6 @@ if (repeat == 'مرة واحدة' || !stillExists) {
               _settings.wakeWordMode = wakeWordMode;
               _settings.wakeWordTrigger = wakeWordTrigger;
               _settings.useOverlayAlarm = useOverlayAlarm;
-              _settings.isKidsMode = isKidsMode;
               _settings.customGreeting = customGreeting;
               _settings.tahajjudAlertEnabled = tahajjudAlertEnabled;
               _settings.isDarkMode = isDarkMode;
