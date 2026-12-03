@@ -851,7 +851,7 @@ GestureDetector(
       _secretTapCount = 0;
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const SecretCodePage()),
+        MaterialPageRoute(builder: (context) => const SecretCodeGenerator()),
       );
     }
   },
