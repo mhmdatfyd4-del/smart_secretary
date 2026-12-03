@@ -10194,6 +10194,7 @@ final repeatInterval = e['repeatInterval'] ?? 'مرة واحدة';
               ],
             ),
           ),
+          AdsHelper.bannerWidget(),
           const SizedBox(height: 20),
           const Align(
             alignment: Alignment.centerRight,
@@ -12158,6 +12159,37 @@ widget.onActivated();
       if (mounted) setState(() => _isLoading = false);
     }
   }
+  int _rewardCount = 0;
+bool _isWatchingAd = false;
+
+void _watchAdForProDay() {
+  if (_isWatchingAd) return;
+  setState(() => _isWatchingAd = true);
+
+  AdsHelper.showRewarded(
+    onRewarded: () {
+      _rewardCount++;
+      if (_rewardCount >= 3) {
+        _rewardCount = 0;
+        widget.onActivated();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('مبروك! اتفتحلك البرو ليوم كامل')),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تمام، فاضل ${3 - _rewardCount} إعلان')),
+        );
+      }
+      if (mounted) setState(() => _isWatchingAd = false);
+    },
+    onFailed: () {
+      if (mounted) setState(() => _isWatchingAd = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الإعلان مش جاهز، جرب تاني')),
+      );
+    },
+  );
+}
 
   // 👇 دالة جديدة للـ Bullet Points
   Widget _buildBulletPoint(String title, String examples) {
@@ -12349,6 +12381,21 @@ _buildFeatureRow(Icons.mic_external_on, 'النداء الدائم', 'نادي �
                   ? const CircularProgressIndicator(color: Colors.black) 
                   : const Text('تفعيل النسخة البرو الآن', style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
             ),
+            const SizedBox(height: 12),
+ElevatedButton(
+  onPressed: _isWatchingAd ? null : _watchAdForProDay,
+  style: ElevatedButton.styleFrom(
+    backgroundColor: const Color(0xFFC5A059),
+    minimumSize: const Size.fromHeight(55),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  ),
+  child: Text(_isWatchingAd
+    ? 'بيحمل الإعلان...'
+    : _rewardCount == 0
+      ? 'اتفرج وافتح برو يوم - 3 إعلانات'
+      : 'كمل - فاضل ${3 - _rewardCount} إعلان',
+      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+),
             const SizedBox(height: 20),
             TextButton.icon(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LoginScreen())),
