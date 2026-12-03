@@ -36,6 +36,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'secret_code_generator.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 final StreamController<Map<String, dynamic>> _diaryVoiceStream = StreamController.broadcast();
@@ -453,6 +454,8 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+    int _secretTapCount = 0;
+  DateTime? _lastSecretTap;
   late int _defaultReminderHour;
   late int _defaultReminderMinute;
   late String _voiceLevel;
@@ -836,7 +839,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           // 👇 كارت الحساب الشخصي
-Card(
+GestureDetector(
+  onTap: () {
+    final now = DateTime.now();
+    if (_lastSecretTap == null || now.difference(_lastSecretTap!).inSeconds > 2) {
+      _secretTapCount = 0;
+    }
+    _lastSecretTap = now;
+    _secretTapCount++;
+    if (_secretTapCount >= 5) {
+      _secretTapCount = 0;
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const SecretCodePage()),
+      );
+    }
+  },
+  child: Card(
   elevation: 2,
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   child: Padding(
@@ -986,6 +1005,7 @@ StreamBuilder<DocumentSnapshot>(
     ),
   ),
 ),
+  ),
 const SizedBox(height: 12),
           // 👇 بانر الترقية للبرو
           if (!widget.isProUser) ...[
