@@ -93,22 +93,31 @@ AndroidNotificationSound? _getNotificationSound(String? soundUri) {
 }
 // ===== AdMob Helper =====
 class AdsHelper {
-  static BannerAd? _bannerAd;
+  static const String bannerId = 'ca-app-pub-5819304014095466/5787457682';
+  static const String rewardedId = 'ca-app-pub-5819304014095466/1054005755';
+  static const String nativeId = 'ca-app-pub-3940256099942544/2247696110';
+
   static bool _isBannerLoaded = false;
+  static BannerAd? _bannerAd;
+
+  static BannerAd? get bannerAd => _bannerAd;
+  static BannerAd? get banner => _bannerAd;
+
+  static void initBanner() {
+    if (_isBannerLoaded) return;
+    _bannerAd = BannerAd(
+      adUnitId: bannerId,
+      size: AdSize.banner,
+      request: const AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (_) => _isBannerLoaded = true,
+        onAdFailedToLoad: (_, __) => _isBannerLoaded = false,
+      ),
+    )..load();
+  }
 
   static Widget bannerWidget() {
-    if (!_isBannerLoaded) {
-      _bannerAd = BannerAd(
-        adUnitId: 'ca-app-pub-5819304014095466/5787457682',
-        size: AdSize.banner,
-        request: AdRequest(),
-        listener: BannerAdListener(
-          onAdLoaded: (_) { _isBannerLoaded = true; },
-          onAdFailedToLoad: (ad, err) { ad.dispose(); },
-        ),
-      )..load();
-    }
-    if (_bannerAd == null) return SizedBox.shrink();
+    if (_bannerAd == null) return const SizedBox.shrink();
     return Container(
       alignment: Alignment.center,
       width: _bannerAd!.size.width.toDouble(),
@@ -117,20 +126,60 @@ class AdsHelper {
     );
   }
 
-  static Future<void> showRewarded({required Function onReward}) async {
-    RewardedAd? rewardedAd;
-    await RewardedAd.load(
-      adUnitId: 'ca-app-pub-5819304014095466/1054005755',
-      request: AdRequest(),
+  static Future<void> showRewarded({required Function onRewarded, Function? onFailed}) async {
+    RewardedAd.load(
+      adUnitId: rewardedId,
+      request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
-          rewardedAd = ad;
-          rewardedAd!.show(onUserEarnedReward: (ad, reward) {
-            onReward();
+          ad.show(onUserEarnedReward: (_, __) {
+            onRewarded();
           });
         },
-        onAdFailedToLoad: (err) { onReward(); },
+        onAdFailedToLoad: (err) {
+          if (onFailed != null) onFailed();
+        },
       ),
+    );
+  }
+}
+
+class NativeAdWidget extends StatefulWidget {
+  const NativeAdWidget({super.key});
+  @override
+  State<NativeAdWidget> createState() => _NativeAdWidgetState();
+}
+
+class _NativeAdWidgetState extends State<NativeAdWidget> {
+  NativeAd? _nativeAd;
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nativeAd = NativeAd(
+      adUnitId: AdsHelper.nativeId,
+      request: const AdRequest(),
+      listener: NativeAdListener(
+        onAdLoaded: (_) => setState(() => _loaded = true),
+        onAdFailedToLoad: (_, __) => setState(() => _loaded = false),
+      ),
+    )..load();
+  }
+
+  @override
+  void dispose() {
+    _nativeAd?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_loaded || _nativeAd == null) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 5),
+      height: 120,
+      child: AdWidget(ad: _nativeAd!),
     );
   }
 }
