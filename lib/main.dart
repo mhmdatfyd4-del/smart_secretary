@@ -152,9 +152,7 @@ class ProDay {
       await ref
           .set({'lastPing': FieldValue.serverTimestamp()}, SetOptions(merge: true))
           .timeout(const Duration(seconds: 3));
-      final snap = await ref
-          .get(const GetOptions(source: Source.server))
-          .timeout(const Duration(seconds: 3));
+            final snap = await ref.get().timeout(const Duration(seconds: 3));
       final ts = snap.data()?['lastPing'];
       if (ts is Timestamp) return ts.millisecondsSinceEpoch;
     } catch (_) {}
