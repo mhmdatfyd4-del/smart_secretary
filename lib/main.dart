@@ -9104,7 +9104,7 @@ if (repeat == 'مرة واحدة' || !stillExists) {
         child: KeyedSubtree(key: ValueKey<int>(_currentIndex), child: screens[_currentIndex]),
       ),
       floatingActionButton: fab,
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: (
         currentIndex: _currentIndex,
         onTap: (index) {
           setState(() {
@@ -9211,6 +9211,7 @@ if (repeat == 'مرة واحدة' || !stillExists) {
               ],
             ),
           ),
+          AdsHelper.bannerWidget(),
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -9364,6 +9365,7 @@ if (repeat == 'مرة واحدة' || !stillExists) {
     String userTitle = _userTitle;
     return SingleChildScrollView(
       child: Column(children: [
+        AdsHelper.bannerWidget(),
         Container(
           margin: const EdgeInsets.all(12),
           padding: const EdgeInsets.all(16),
@@ -9654,6 +9656,7 @@ if (repeat == 'مرة واحدة' || !stillExists) {
             ],
           ),
         ),
+        AdsHelper.bannerWidget(),
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
@@ -10094,6 +10097,7 @@ if (repeat == 'مرة واحدة' || !stillExists) {
             ),
           ),
         ),
+        AdsHelper.bannerWidget(),
         const SizedBox(height: 20),
         const Text('قائمة المناسبات:', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFFC5A059))),
         const SizedBox(height: 10),
