@@ -9153,7 +9153,7 @@ if (repeat == 'مرة واحدة' || !stillExists) {
         child: KeyedSubtree(key: ValueKey<int>(_currentIndex), child: screens[_currentIndex]),
       ),
       floatingActionButton: fab,
-      bottomNavigationBar: (
+      bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) {
           setState(() {
