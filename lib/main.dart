@@ -9344,7 +9344,10 @@ if (repeat == 'مرة واحدة' || !stillExists) {
                         ],
                       ),
                     )
-                  : ListView.builder(
+                  : Column(
+    children: [
+      Expanded(
+        child: ListView.builder(
                       padding: const EdgeInsets.all(12),
                       itemCount: dayTasks.length,
                       itemBuilder: (ctx, i) {
@@ -9384,7 +9387,11 @@ if (repeat == 'مرة واحدة' || !stillExists) {
                           ),
                         );
                       },
-                    ),
+                            ),
+      ),
+      const NativeAdWidget(),
+    ],
+  ),
               floatingActionButton: dayTasks.isNotEmpty
                   ? FloatingActionButton.extended(
                       onPressed: () async {
