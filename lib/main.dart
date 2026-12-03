@@ -36,6 +36,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 final StreamController<Map<String, dynamic>> _diaryVoiceStream = StreamController.broadcast();
 
@@ -93,6 +94,7 @@ AndroidNotificationSound? _getNotificationSound(String? soundUri) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await MobileAds.instance.initialize();
   await Firebase.initializeApp();
   await initializeDateFormatting('ar');
   tz.initializeTimeZones();
