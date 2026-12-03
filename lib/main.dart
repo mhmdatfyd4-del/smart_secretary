@@ -91,7 +91,49 @@ AndroidNotificationSound? _getNotificationSound(String? soundUri) {
   }
   return UriAndroidNotificationSound(soundUri);
 }
+// ===== AdMob Helper =====
+class AdsHelper {
+  static BannerAd? _bannerAd;
+  static bool _isBannerLoaded = false;
 
+  static Widget bannerWidget() {
+    if (!_isBannerLoaded) {
+      _bannerAd = BannerAd(
+        adUnitId: 'ca-app-pub-5819304014095466/5787457682',
+        size: AdSize.banner,
+        request: AdRequest(),
+        listener: BannerAdListener(
+          onAdLoaded: (_) { _isBannerLoaded = true; },
+          onAdFailedToLoad: (ad, err) { ad.dispose(); },
+        ),
+      )..load();
+    }
+    if (_bannerAd == null) return SizedBox.shrink();
+    return Container(
+      alignment: Alignment.center,
+      width: _bannerAd!.size.width.toDouble(),
+      height: _bannerAd!.size.height.toDouble(),
+      child: AdWidget(ad: _bannerAd!),
+    );
+  }
+
+  static Future<void> showRewarded({required Function onReward}) async {
+    RewardedAd? rewardedAd;
+    await RewardedAd.load(
+      adUnitId: 'ca-app-pub-5819304014095466/1054005755',
+      request: AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          rewardedAd = ad;
+          rewardedAd!.show(onUserEarnedReward: (ad, reward) {
+            onReward();
+          });
+        },
+        onAdFailedToLoad: (err) { onReward(); },
+      ),
+    );
+  }
+}
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await MobileAds.instance.initialize();
