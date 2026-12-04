@@ -23,7 +23,7 @@
         android:label="سكرتيري"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -35,19 +35,19 @@
             android:turnScreenOn="true"
             android:windowSoftInputMode="adjustResize">
             <meta-data
-              android:name="io.flutter.embedding.android.NormalTheme"
-              android:resource="@style/NormalTheme"
-              />
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-                <!-- AdMob App ID -->
+
+        <!-- AdMob App ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-5819304014095466~9244980256"/>
@@ -98,7 +98,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- 👈 ريسيفر شبكة الأمان للصوت (جديد) -->
+        <!-- 👈 ريسيفر شبكة الأمان للصوت -->
         <receiver
             android:name=".BootReceiver"
             android:exported="true">
@@ -106,6 +106,19 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
+        </receiver>
+
+        <!-- 👈 ريسيفر الويدجت الجديد (جوه application) -->
+        <receiver
+            android:name=".PrayerTaskWidget"
+            android:exported="true"
+            android:label="سكرتيري">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/prayer_task_widget_info" />
         </receiver>
 
     </application>
