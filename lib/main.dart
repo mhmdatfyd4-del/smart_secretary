@@ -3027,6 +3027,7 @@ class _MainDashboardState extends State<MainDashboard> with SingleTickerProvider
   String? _activeAlarmSoundUri;
 
   int _currentIndex = 0;
+  StreamSubscription? _sharedChangesSub;
   DateTime _selectedDate = DateTime.now();
   DateTime _diaryDate = DateTime.now();
   DateTime? _lastShake;
@@ -4624,15 +4625,22 @@ void _showSnack(String msg, Color color) {
     _durationSub?.cancel();
     _pendingActionTimer?.cancel();
     _alarmVoiceSafetyTimer?.cancel();
-    _audioRecorder.dispose();
-    _audioPlayer.dispose();
-    for (var timer in _activeTimers) {
-      timer.cancel();
-    }
-    _speech.cancel();
-    _actionSub?.cancel();
-    super.dispose();
+    @override
+void dispose() {
+  // 👇 أوامر التنظيف القديمة بتاعتك
+  _audioRecorder.dispose();
+  _audioPlayer.dispose();
+  for (var timer in _activeTimers) {
+    timer.cancel();
   }
+  _speech.cancel();
+  _actionSub?.cancel();
+  
+  // 👇 السطر بتاعنا (الأصدقاء)
+  _sharedChangesSub?.cancel(); 
+  
+  super.dispose();
+}
 
   Future<void> _configureVoice({bool skipGreeting = false}) async {
     try {
