@@ -4115,7 +4115,6 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
   print('Error syncing shared snapshot: $e');
   }
     }
-  }
 // 💾 دالة بتعمل نسخة احتياطية صامتة (بتشتغل مع كل حفظ)
 Future<void> _autoBackup() async {
   try {
@@ -4612,22 +4611,20 @@ void _showSnack(String msg, Color color) {
   }
 
   @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _proDayTimer?.cancel();
-    _widgetDebounce?.cancel();
-    ProDay.onGranted = null;
-    _eventRepeatTimer?.cancel();
-    _accelerometerSub?.cancel();
-    _adhanTimer?.cancel();
-    _recordingTimer?.cancel();
-    _positionSub?.cancel();
-    _durationSub?.cancel();
-    _pendingActionTimer?.cancel();
-    _alarmVoiceSafetyTimer?.cancel();
-    @override
 void dispose() {
-  // 👇 أوامر التنظيف القديمة بتاعتك
+  WidgetsBinding.instance.removeObserver(this);
+  _proDayTimer?.cancel();
+  _widgetDebounce?.cancel();
+  ProDay.onGranted = null;
+  _eventRepeatTimer?.cancel();
+  _accelerometerSub?.cancel();
+  _adhanTimer?.cancel();
+  _recordingTimer?.cancel();
+  _positionSub?.cancel();
+  _durationSub?.cancel();
+  _pendingActionTimer?.cancel();
+  _alarmVoiceSafetyTimer?.cancel();
+
   _audioRecorder.dispose();
   _audioPlayer.dispose();
   for (var timer in _activeTimers) {
@@ -4636,9 +4633,8 @@ void dispose() {
   _speech.cancel();
   _actionSub?.cancel();
   
-  // 👇 السطر بتاعنا (الأصدقاء)
   _sharedChangesSub?.cancel(); 
-  
+
   super.dispose();
 }
 
