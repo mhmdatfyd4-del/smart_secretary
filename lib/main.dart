@@ -39,6 +39,9 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'secret_code_generator.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:home_widget/home_widget.dart';
+import 'services/social_sync_service.dart';
+import 'screens/friends_hub_screen.dart';
+import 'widgets/friend_requests_mail_button.dart';
 
 final StreamController<Map<String, dynamic>> _diaryVoiceStream = StreamController.broadcast();
 
@@ -974,10 +977,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('الإعدادات', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: const Color(0xFF1B2A4A),
-        foregroundColor: Colors.white,
-      ),
+  title: const Text('الإعدادات', style: TextStyle(fontWeight: FontWeight.bold)),
+  backgroundColor: const Color(0xFF1B2A4A),
+  foregroundColor: Colors.white,
+  actions: [
+    FriendRequestsMailButton(
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => FriendsHubScreen(availableDiaries: []),
+          ),
+        );
+      },
+    ),
+  ],
+),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -2238,16 +2253,28 @@ class _SecretaryAppState extends State<SecretaryApp> {
   bool _isDarkMode = false;
 
   @override
-  void initState() {
-    super.initState();
-    SharedPreferences.getInstance().then((prefs) {
-      if (mounted) {
-        setState(() {
-          _isDarkMode = prefs.getBool('is_dark_mode') ?? false;
-        });
-      }
-    });
-  }
+void initState() {
+  super.initState();
+  
+  // كود الـ SharedPreferences بتاعك (سيبه زي ما هو)
+  SharedPreferences.getInstance().then((prefs) {
+    if (mounted) {
+      setState(() {
+        _isDarkMode = prefs.getBool('is_dark_mode') ?? false;
+      });
+    }
+  });
+
+  // 👇 ضيف السطور دي هنا (عشان تشغل المزامنة والاستماع لتعديلات الأصدقاء)
+  _sharedChangesSub = SocialSyncService.instance.listenIncomingSharedChanges(
+    notificationsPlugin: _notifications,
+    onScheduleLocalAlarm: (title, time) async {
+      // هنا كود المنبه بتاعك لو حبيت، أو سيبه فاضي دلوقتي
+    },
+  );
+  // 👆 لحد هنا
+
+}
 
   void _toggleDarkMode(bool value) {
     setState(() {
@@ -4075,7 +4102,18 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
     await prefs.setString('saved_diaries', json.encode(_diaries));
     await prefs.setString('saved_weekly_schedule', json.encode(_weeklySchedule));
     _autoBackup(); // 👈 السطر الجديد (ده اللي بيخلي البرنامج يحفظ نفسه صامت)
-    _scheduleHomeWidgetRefresh(); // 👈 تحديث الويدجت
+    _scheduleHomeWidgetRefresh();
+  try {
+  await SocialSyncService.instance.syncSharedSnapshot(
+    tasks: _tasks.map((e) => e as Map<String, dynamic>).toList(),
+    schedules: _weeklySchedule.map((e) => e as Map<String, dynamic>).toList(), // 👈 تعديل
+    occasions: _specialEvents.map((e) => e as Map<String, dynamic>).toList(), // 👈 تعديل
+    diaries: _diaries.map((e) => e as Map<String, dynamic>).toList(), // 👈 تعديل
+  );
+} catch (e) {
+  print('Error syncing shared snapshot: $e');
+  }
+    }
   }
 // 💾 دالة بتعمل نسخة احتياطية صامتة (بتشتغل مع كل حفظ)
 Future<void> _autoBackup() async {
