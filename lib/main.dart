@@ -10007,7 +10007,6 @@ if (repeat == 'مرة واحدة' || !stillExists) {
             child: NativeAdWidget(),
           ),
       ]),
-      ]),
     );
   }
 
