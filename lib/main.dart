@@ -4106,10 +4106,10 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
     _scheduleHomeWidgetRefresh();
   try {
   await SocialSyncService.instance.syncSharedSnapshot(
-    tasks: _tasks.values.map((e) => e as Map<String, dynamic>).toList(),
-    schedules: _weeklySchedule.values.map((e) => e as Map<String, dynamic>).toList(),
-    occasions: _specialEvents.values.map((e) => e as Map<String, dynamic>).toList(),
-    diaries: _diaries.values.map((e) => e as Map<String, dynamic>).toList(),
+    tasks: _tasks.map((e) => e as Map<String, dynamic>).toList(),
+    schedules: _weeklySchedule.map((e) => e as Map<String, dynamic>).toList(),
+    occasions: _specialEvents.map((e) => e as Map<String, dynamic>).toList(),
+    diaries: _diaries.map((e) => e as Map<String, dynamic>).toList(),
   );
 } catch (e) {
   print('Error syncing shared snapshot: $e');
