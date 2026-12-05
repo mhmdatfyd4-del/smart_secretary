@@ -99,7 +99,7 @@ AndroidNotificationSound? _getNotificationSound(String? soundUri) {
 // ===== AdMob Helper =====
 class AdsHelper {
   // التبديل التلقائي بين معرفات الاختبار والمعرفات الحقيقية
-  static const bool useTestAds = true;
+  static const bool useTestAds = false;
 
   static const String bannerId = useTestAds
       ? 'ca-app-pub-3940256099942544/6300978111'
