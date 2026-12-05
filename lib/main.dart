@@ -4109,7 +4109,9 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
     tasks: _tasks.map((e) => e as Map<String, dynamic>).toList(),
     schedules: _weeklySchedule.map((e) => e as Map<String, dynamic>).toList(),
     occasions: _specialEvents.map((e) => e as Map<String, dynamic>).toList(),
-    diaries: _diaries.map((e) => e as Map<String, dynamic>).toList(),
+    
+    // 👇 السطر ده محتاج .values لأن اليوميات نوعها Map
+    diaries: _diaries.values.map((e) => e as Map<String, dynamic>).toList(), 
   );
 } catch (e) {
   print('Error syncing shared snapshot: $e');
