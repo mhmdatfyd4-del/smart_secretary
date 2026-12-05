@@ -10000,6 +10000,13 @@ if (repeat == 'مرة واحدة' || !stillExists) {
                 },
               ),
         const SizedBox(height: 20),
+        const SizedBox(height: 20),
+        if (!_isProUser)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: NativeAdWidget(),
+          ),
+      ]),
       ]),
     );
   }
