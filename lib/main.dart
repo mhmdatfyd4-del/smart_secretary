@@ -12718,6 +12718,30 @@ void _watchAdForProDay() {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                          Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.block, color: Color(0xFFFFC5A059), size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    'إزالة الإعلانات بالكامل',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    'تجربة استخدام هادئة وبدون أي بانر أو إعلانات داخل التطبيق',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
                   const Row(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
