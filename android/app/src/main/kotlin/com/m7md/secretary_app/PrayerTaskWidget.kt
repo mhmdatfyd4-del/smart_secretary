@@ -38,6 +38,17 @@ class PrayerTaskWidget : AppWidgetProvider() {
         } catch (_: Exception) {}
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            val mgr = AppWidgetManager.getInstance(context)
+            val ids = mgr.getAppWidgetIds(ComponentName(context, PrayerTaskWidget::class.java))
+            if (ids.isNotEmpty()) {
+                onUpdate(context, mgr, ids)
+            }
+        }
+    }
+
     // ───────────────────────── الرسم ─────────────────────────
     private fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
         val prefs = ctx.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
