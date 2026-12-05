@@ -2251,7 +2251,7 @@ class SecretaryApp extends StatefulWidget {
 
 class _SecretaryAppState extends State<SecretaryApp> {
   bool _isDarkMode = false;
-
+StreamSubscription? _sharedChangesSub;
   @override
 void initState() {
   super.initState();
@@ -4106,15 +4106,15 @@ Future<void> _showManageDevicesDialog(BuildContext context) async {
     _scheduleHomeWidgetRefresh();
   try {
   await SocialSyncService.instance.syncSharedSnapshot(
-    tasks: _tasks.map((e) => e as Map<String, dynamic>).toList(),
-    schedules: _weeklySchedule.map((e) => e as Map<String, dynamic>).toList(), // 👈 تعديل
-    occasions: _specialEvents.map((e) => e as Map<String, dynamic>).toList(), // 👈 تعديل
-    diaries: _diaries.map((e) => e as Map<String, dynamic>).toList(), // 👈 تعديل
+    tasks: _tasks.values.map((e) => e as Map<String, dynamic>).toList(),
+    schedules: _weeklySchedule.values.map((e) => e as Map<String, dynamic>).toList(),
+    occasions: _specialEvents.values.map((e) => e as Map<String, dynamic>).toList(),
+    diaries: _diaries.values.map((e) => e as Map<String, dynamic>).toList(),
   );
 } catch (e) {
   print('Error syncing shared snapshot: $e');
   }
-    }
+  }
 // 💾 دالة بتعمل نسخة احتياطية صامتة (بتشتغل مع كل حفظ)
 Future<void> _autoBackup() async {
   try {
