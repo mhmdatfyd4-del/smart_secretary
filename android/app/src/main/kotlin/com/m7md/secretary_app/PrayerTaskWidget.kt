@@ -86,7 +86,8 @@ class PrayerTaskWidget : AppWidgetProvider() {
 
         val sources = readSlots(prefs.getString("w_slots", null), sizeKey, slotCount)
         val items = readItems(prefs.getString("w_items", null))
-        val now = System.currentTimeMillis() - 60_000 // نسيب الحدث لحد دقيقة بعد معاده
+        val currentMillis = System.currentTimeMillis()
+        val now = currentMillis - 60_000 // نسيب الحدث لحد دقيقة بعد معاده
 
         var shown = 0
         for (i in 0 until slotCount) {
@@ -111,9 +112,12 @@ class PrayerTaskWidget : AppWidgetProvider() {
                 else -> if (showTask) item.name else "مهمة قادمة"
             }
             val cal = Calendar.getInstance().apply { timeInMillis = item.time }
+            val dayText = dayLabel(cal)
+            val remText = remainingLabel(item.time, currentMillis)
+
             views.setTextViewText(ids5[1], iconFor(item.source))
             views.setTextViewText(ids5[2], name)
-            views.setTextViewText(ids5[3], dayLabel(cal))
+            views.setTextViewText(ids5[3], "$dayText • $remText")
             views.setTextViewText(ids5[4], fmtTime(cal, use24h))
         }
 
@@ -198,7 +202,26 @@ class PrayerTaskWidget : AppWidgetProvider() {
             cal.get(Calendar.DAY_OF_MONTH) + "/" + (cal.get(Calendar.MONTH) + 1)
     }
 
-    // ───────────────────────── التحديث عند موعد الحدث الجاي ─────────────────────────
+    private fun remainingLabel(targetTime: Long, nowMillis: Long): String {
+        val diff = targetTime - nowMillis
+        if (diff <= 0) return "الآن"
+
+        val totalMinutes = diff / 60_000
+        if (totalMinutes < 1) return "أقل من دقيقة"
+        if (totalMinutes < 60) return "فاضل $totalMinutes د"
+
+        val hours = totalMinutes / 60
+        val mins = totalMinutes % 60
+        if (hours < 24) {
+            return if (mins == 0L) "فاضل $hours س" else "فاضل $hours س و$mins د"
+        }
+
+        val days = hours / 24
+        val remHours = hours % 24
+        return if (remHours == 0L) "فاضل $days يوم" else "فاضل $days ي و$remHours س"
+    }
+
+    // ───────────────────────── التحديث الدوري للعداد ─────────────────────────
     private fun refreshIntent(ctx: Context, ids: IntArray): PendingIntent {
         val intent = Intent(ctx, PrayerTaskWidget::class.java).apply {
             action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
@@ -216,16 +239,20 @@ class PrayerTaskWidget : AppWidgetProvider() {
             if (ids.isEmpty()) return
 
             val prefs = ctx.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("w_enabled", true)) return
+
             val items = readItems(prefs.getString("w_items", null))
             val now = System.currentTimeMillis()
-            val next = items.map { it.time }.filter { it > now }.minOrNull() ?: return
+            val hasUpcoming = items.any { it.time >= now - 60_000 }
+            if (!hasUpcoming) return
 
-            val at = next + 61_000 // بعد ما الحدث يعدّي بدقيقة (عشان فترة السماح فوق)
+            // تحديث كل دقيقة طالما يوجد موعد قادم
+            val nextTick = now + 60_000
             val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val pi = refreshIntent(ctx, ids)
             val canExact = if (Build.VERSION.SDK_INT >= 31) am.canScheduleExactAlarms() else true
-            if (canExact) am.setExactAndAllowWhileIdle(AlarmManager.RTC, at, pi)
-            else am.setAndAllowWhileIdle(AlarmManager.RTC, at, pi)
+            if (canExact) am.setExactAndAllowWhileIdle(AlarmManager.RTC, nextTick, pi)
+            else am.setAndAllowWhileIdle(AlarmManager.RTC, nextTick, pi)
         } catch (_: Exception) {}
     }
 }
