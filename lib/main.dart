@@ -9490,7 +9490,7 @@ if (repeat == 'مرة واحدة' || !stillExists) {
       icon: const Text('👑', style: TextStyle(fontSize: 24)),
       tooltip: 'الترقية للنسخة البرو',
       onPressed: () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) => ProScreen(
+        Navigator.push(context, MaterialPageRoute(builder: (context) => PremiumScreen(
           onActivated: () => setState(() {
             _isProUser = true;
             _settings.isProUser = true;
