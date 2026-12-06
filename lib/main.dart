@@ -9484,18 +9484,34 @@ if (repeat == 'مرة واحدة' || !stillExists) {
         actions: [
           // 👇 أيقونة التاج للبرو
           if (!_isProUser)
-            IconButton(
-              icon: const Icon(Icons.workspace_premium, color: Colors.amber, size: 28),
-              tooltip: 'الترقية للنسخة البرو',
-              onPressed: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => PremiumScreen(
-                  onActivated: () => setState(() {
-  _isProUser = true;
-  _settings.isProUser = true;
-}),
-                )));
-              },
-            ),
+            Stack(
+  children: [
+    IconButton(
+      icon: const Text('👑', style: TextStyle(fontSize: 24)),
+      tooltip: 'الترقية للنسخة البرو',
+      onPressed: () {
+        Navigator.push(context, MaterialPageRoute(builder: (context) => ProScreen(
+          onActivated: () => setState(() {
+            _isProUser = true;
+            _settings.isProUser = true;
+          }),
+        )));
+      },
+    ),
+    Positioned(
+      top: 5,
+      right: 2,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        decoration: BoxDecoration(
+          color: Colors.green,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Text('FREE', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold)),
+      ),
+    ),
+  ],
+),
           IconButton(
             icon: Icon(_isListening ? Icons.mic : Icons.mic_none, color: _isListening ? Colors.redAccent : const Color(0xFFC5A059)),
             onPressed: _isRecording ? null : _listenVoiceCommand,
