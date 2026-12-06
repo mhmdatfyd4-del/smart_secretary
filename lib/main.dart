@@ -12573,52 +12573,110 @@ class _PremiumScreenState extends State<PremiumScreen> {
   }
 
   void _activateCode() async {
-    final code = _codeController.text.trim().toUpperCase();
-    if (code.isEmpty) return;
-    setState(() => _isLoading = true);
+  final code = _codeController.text.trim().toUpperCase();
+  if (code.isEmpty) return;
+  setState(() => _isLoading = true);
 
-    try {
-      User? user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        if (mounted) Navigator.push(context, MaterialPageRoute(builder: (_) => LoginScreen()));
-        setState(() => _isLoading = false);
-        return;
-      }
-
-      final firestore = FirebaseFirestore.instance;
-      final codeRef = firestore.collection('activation_codes').doc(code);
-      final userRef = firestore.collection('users').doc(user.uid);
-
-      await firestore.runTransaction((transaction) async {
-        DocumentSnapshot codeSnap = await transaction.get(codeRef);
-        if (!codeSnap.exists) throw 'INVALID';
-        bool isUsed = codeSnap.get('isUsed') ?? false;
-        if (isUsed) throw 'ALREADY_USED';
-
-        transaction.update(codeRef, {'isUsed': true, 'usedBy': user.email});
-        transaction.set(userRef, {'isPro': true, 'email': user.email, 'activatedCode': code}, SetOptions(merge: true));
-      });
-
-      const storage = FlutterSecureStorage();
-await storage.write(key: 'is_pro_user', value: 'true');
-
-final prefs = await SharedPreferences.getInstance();
-await prefs.setBool('is_pro_user', true); // 👈 حفظ احتياطي
-
-widget.onActivated();
+  try {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
       if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('🎉 مبروك! تم تفعيل النسخة البرو بنجاح.'), backgroundColor: Colors.green));
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
       }
-    } catch (e) {
-      if (!mounted) return;
-      String msg = '❌ حدث خطأ، تأكد من الإنترنت.';
-      if (e == 'INVALID') msg = '❌ كود التفعيل غير صحيح.';
-      if (e == 'ALREADY_USED') msg = '❌ هذا الكود مستخدم من قبل.';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+      return;
     }
+
+    final email = user.email?.toLowerCase();
+    if (email == null || email.isEmpty) throw 'NO_EMAIL';
+
+    final firestore = FirebaseFirestore.instance;
+    final codeRef   = firestore.collection('activation_codes').doc(code);
+    final userRef   = firestore.collection('users').doc(user.uid);
+    final deviceRef = codeRef.collection('devices').doc(user.uid);
+
+    // بدء المعاملة (Transaction)
+    final result = await firestore.runTransaction<String>((tx) async {
+      // 1. قراءة الكود
+      final codeSnap = await tx.get(codeRef);
+      if (!codeSnap.exists) throw 'INVALID';
+
+      final data = codeSnap.data()!;
+      if (data['isActive'] != true) throw 'INACTIVE';
+
+      final usedCount  = (data['usedCount'] as int?) ?? 0;
+      final maxDevices = (data['maxDevices'] as int?) ?? 3;
+
+      // 2. قراءة جهاز المستخدم
+      final deviceSnap = await tx.get(deviceRef);
+
+      // 3. الكتابة
+      if (!deviceSnap.exists) {
+        // لو الجهاز جديد والحد الأقصى اتعدى
+        if (usedCount >= maxDevices) throw 'MAX_DEVICES';
+
+        // تسجيل الجهاز
+        tx.set(deviceRef, {
+          'uid': user.uid,
+          'email': email,
+          'activatedAt': FieldValue.serverTimestamp(),
+        });
+        // زيادة العداد
+        tx.update(codeRef, {'usedCount': usedCount + 1});
+        
+        // ترقية المستخدم
+        tx.set(userRef, {
+          'isPro': true,
+          'email': email,
+          'activatedCode': code,
+        }, SetOptions(merge: true));
+        
+        return 'NEW';
+      } else {
+        // لو الجهاز مسجل بالفعل، بس بنتأكد إنه برو
+        tx.set(userRef, {
+          'isPro': true,
+          'email': email,
+          'activatedCode': code,
+        }, SetOptions(merge: true));
+        
+        return 'EXISTING';
+      }
+    });
+
+    // 4. الحفظ المحلي بعد نجاح المعاملة
+    const storage = FlutterSecureStorage();
+    await storage.write(key: 'is_pro_user', value: 'true');
+    
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('is_pro_user', true);
+
+    widget.onActivated();
+
+    // 5. إغلاق الشاشة وإظهار رسالة النجاح
+    if (mounted) {
+      Navigator.pop(context);
+      final msg = result == 'EXISTING'
+          ? '✅ أنت مفعّل على هذا الجهاز بالفعل.'
+          : '🎉 مبروك! تم تفعيل النسخة برو بنجاح.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg), backgroundColor: Colors.green),
+      );
+    }
+  } catch (e) {
+    if (!mounted) return;
+    String msg = '❌ حدث خطأ، تأكد من الإنترنت.';
+    switch (e) {
+      case 'INVALID':     msg = '❌ كود التفعيل غير صحيح.'; break;
+      case 'INACTIVE':    msg = '❌ هذا الكود معطّل أو موقوف.'; break;
+      case 'MAX_DEVICES': msg = '❌ هذا الكود وصل للحد الأقصى (3 أجهزة).'; break;
+      case 'NO_EMAIL':    msg = '❌ حسابك لا يحتوي على بريد إلكتروني.'; break;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), backgroundColor: Colors.red),
+    );
+  } finally {
+    if (mounted) setState(() => _isLoading = false);
+  }
   }
   int _rewardCount = 0;
 bool _isWatchingAd = false;
