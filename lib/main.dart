@@ -42,6 +42,7 @@ import 'package:home_widget/home_widget.dart';
 import 'services/social_sync_service.dart';
 import 'screens/friends_hub_screen.dart';
 import 'widgets/friend_requests_mail_button.dart';
+import 'services/amazon_pro_service.dart';
 
 final StreamController<Map<String, dynamic>> _diaryVoiceStream = StreamController.broadcast();
 
@@ -12681,6 +12682,25 @@ class _PremiumScreenState extends State<PremiumScreen> {
   int _rewardCount = 0;
 bool _isWatchingAd = false;
 
+  bool _isLoading = false;
+
+Future<void> _buyAmazonPro() async {
+  setState(() => _isLoading = true);
+  final success = await AmazonProService.buyPro();
+  setState(() => _isLoading = false);
+  if (!mounted) return;
+  if (success) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('مبروك! بقيت برو مدى الحياة')),
+    );
+    setState(() {});
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('الشراء مكملش، جرب تاني')),
+    );
+  }
+}
+
 void _watchAdForProDay() {
   if (_isWatchingAd) return;
   setState(() => _isWatchingAd = true);
@@ -12953,6 +12973,21 @@ ElevatedButton(
       style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
 ),
             const SizedBox(height: 20),
+            // زرار أمازون - بيظهر في أمازون بس
+if (isAmazon)
+  ElevatedButton(
+    onPressed: _isLoading ? null : _buyAmazonPro,
+    style: ElevatedButton.styleFrom(
+      backgroundColor: const Color(0xFFFF9900),
+      minimumSize: const Size.fromHeight(55),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+    ),
+    child: const Text(
+      'اشتري برو مدى الحياة - 1.49 \$',
+      style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+    ),
+  ),
+if (isAmazon) const SizedBox(height: 12),
             TextButton.icon(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LoginScreen())),
               icon: const Icon(Icons.login, color: Colors.white54),
