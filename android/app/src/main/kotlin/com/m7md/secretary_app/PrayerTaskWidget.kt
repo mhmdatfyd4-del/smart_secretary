@@ -185,7 +185,7 @@ class PrayerTaskWidget : AppWidgetProvider() {
         "prayer" -> "🕌"
         "task" -> "📅"
         "weekly" -> "📆"
-        "event" -> "⭐"
+        "event" -> "🎂"
         else -> "🎯"
     }
 
