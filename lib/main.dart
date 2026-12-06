@@ -12871,6 +12871,7 @@ _buildFeatureRow(Icons.mic_external_on, 'النداء الدائم', 'نادي �
               ),
             ),
             const SizedBox(height: 30),
+            if (!kIsAmazon) ...[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
               decoration: BoxDecoration(color: const Color(0xFFC5A059), borderRadius: BorderRadius.circular(50)),
@@ -12935,6 +12936,7 @@ _buildFeatureRow(Icons.mic_external_on, 'النداء الدائم', 'نادي �
                   ? const CircularProgressIndicator(color: Colors.black) 
                   : const Text('تفعيل النسخة البرو الآن', style: TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.bold)),
             ),
+              ],
             const SizedBox(height: 12),
 ElevatedButton(
   onPressed: _isWatchingAd ? null : _watchAdForProDay,
