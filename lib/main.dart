@@ -342,7 +342,7 @@ class _NativeAdWidgetState extends State<NativeAdWidget> {
     if (!_loaded || _nativeAd == null) return const SizedBox.shrink();
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5),
-      height: 150,
+      height: 120,
       child: AdWidget(ad: _nativeAd!),
     );
   }
@@ -9596,8 +9596,18 @@ if (repeat == 'مرة واحدة' || !stillExists) {
           ),
         ),
         Expanded(
-          child: _calendarSubView == 'calendar' ? _buildCalendarAndTasksTab() : _buildWeeklyScheduleView(),
-        ),
+  child: Column(
+    children: [
+      Expanded(
+        child: _calendarSubView == 'calendar'
+            ? _buildCalendarAndTasksTab()
+            : _buildWeeklyScheduleView(),
+      ),
+      // الإعلان تحت خالص، مش هيضايق
+      const NativeAdWidget(),
+    ],
+  ),
+),
       ],
     );
   }
