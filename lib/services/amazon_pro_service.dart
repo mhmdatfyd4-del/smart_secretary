@@ -1,12 +1,13 @@
-import 'package:amazon_iap/amazon_iap.dart';
+import 'package:amazon_in_app_purchase/amazon_in_app_purchase.dart';
 
 class AmazonProService {
   static const String proSku = 'pro_lifetime_149';
 
   static Future<bool> buyPro() async {
     try {
-      final response = await AmazonIAP.instance.purchase(proSku);
-      return response != null;
+      final amazon = AmazonInAppPurchase();
+      await amazon.purchase(proSku);
+      return true;
     } catch (e) {
       return false;
     }
