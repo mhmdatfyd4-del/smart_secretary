@@ -43,6 +43,8 @@ import 'services/social_sync_service.dart';
 import 'screens/friends_hub_screen.dart';
 import 'widgets/friend_requests_mail_button.dart';
 import 'services/pro_service.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 final StreamController<Map<String, dynamic>> _diaryVoiceStream = StreamController.broadcast();
 
 final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
@@ -2342,6 +2344,9 @@ void initState() {
   }
 }
 
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
 class SplashScreen extends StatefulWidget {
   final Widget nextScreen;
   const SplashScreen({super.key, required this.nextScreen});
@@ -2351,10 +2356,22 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  String _appVersion = '';
+
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(seconds: 2), () {
+
+    // قراءة رقم الإصدار
+    _getVersionInfo();
+
+    // إزالة شاشة الأندرويد الأصلية أول ما الفلاتر يشتغل عشان مفيش "نطة"
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      FlutterNativeSplash.remove();
+    });
+
+    // الانتقال للشاشة الرئيسية بعد 1.5 ثانية
+    Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) {
         Navigator.pushReplacement(
           context,
@@ -2364,23 +2381,74 @@ class _SplashScreenState extends State<SplashScreen> {
     });
   }
 
+  Future<void> _getVersionInfo() async {
+    final info = await PackageInfo.fromPlatform();
+    if (mounted) {
+      setState(() {
+        _appVersion = info.version;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1B2A4A),
+      backgroundColor: const Color(0xFF1B2A4A), // نفس لون شاشة الأندرويد
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/splash.png',
-            fit: BoxFit.cover,
-            errorBuilder: (c, e, s) => const SizedBox.shrink(),
+          // صورة النجوم بتظهر بالتدريج (Fade)
+          TweenAnimationBuilder(
+            duration: const Duration(milliseconds: 1000),
+            tween: Tween<double>(begin: 0.0, end: 1.0),
+            builder: (context, double value, child) {
+              return Opacity(
+                opacity: value,
+                child: child,
+              );
+            },
+            child: Image.asset(
+              'assets/splash.png',
+              fit: BoxFit.cover,
+              errorBuilder: (c, e, s) => const SizedBox.shrink(),
+            ),
           ),
+          
+          // النقط المتحركة
           const Positioned(
-            bottom: 60,
+            bottom: 80,
             left: 0,
             right: 0,
             child: Center(child: AnimatedDots()),
+          ),
+
+          // اسم الاستوديو ورقم الإصدار تحت خالص
+          Positioned(
+            bottom: 30,
+            left: 0,
+            right: 0,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'الإصدار $_appVersion',
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 12,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  'تطوير: كيميت ستوديو', // 👈 اسمك هنا
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
