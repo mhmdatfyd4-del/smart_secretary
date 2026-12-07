@@ -12956,19 +12956,47 @@ _buildFeatureRow(Icons.mic_external_on, 'النداء الدائم', 'نادي �
             ),
               ],
             const SizedBox(height: 12),
-ElevatedButton(
-  onPressed: _isWatchingAd ? null : _watchAdForProDay,
-  style: ElevatedButton.styleFrom(
-    backgroundColor: const Color(0xFFC5A059),
-    minimumSize: const Size.fromHeight(55),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-  ),
-  child: Text(_isWatchingAd
-    ? 'بيحمل الإعلان...'
-    : _rewardCount == 0
-      ? 'اتفرج وافتح برو يوم - 3 إعلانات'
-      : 'كمل - فاضل ${3 - _rewardCount} إعلان',
-      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+Stack(
+  clipBehavior: Clip.none,
+  children: [
+    ElevatedButton(
+      onPressed: _isWatchingAd ? null : _watchAdForProDay,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.amber,
+        minimumSize: const Size.fromHeight(55),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      child: Text(_isWatchingAd
+        ? 'جاري تحميل الإعلان...'
+        : _rewardCount == 0
+          ? 'تفرج وافتح برو ليوم - 5 إعلانات'
+          : 'إعلان ${5 - _rewardCount} كامل - فاضل',
+        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+    ),
+    Positioned(
+      left: -8,
+      bottom: -8,
+      child: Transform.rotate(
+        angle: -0.15,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(
+            color: Colors.green,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: const Text(
+            'FREE',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
+    ),
+  ],
 ),
             const SizedBox(height: 20),
             // زرار أمازون - بيظهر في أمازون بس
@@ -12976,7 +13004,7 @@ if (isAmazon)
   ElevatedButton(
     onPressed: _isLoading ? null : _buyAmazonPro,
     style: ElevatedButton.styleFrom(
-      backgroundColor: const Color(0xFFFF9900),
+      backgroundColor: Colors.green,
       minimumSize: const Size.fromHeight(55),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
     ),
