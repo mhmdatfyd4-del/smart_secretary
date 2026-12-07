@@ -42,8 +42,7 @@ import 'package:home_widget/home_widget.dart';
 import 'services/social_sync_service.dart';
 import 'screens/friends_hub_screen.dart';
 import 'widgets/friend_requests_mail_button.dart';
-import 'services/amazon_pro_service.dart';
-
+import 'services/pro_service.dart';
 final StreamController<Map<String, dynamic>> _diaryVoiceStream = StreamController.broadcast();
 
 final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
@@ -12686,7 +12685,7 @@ bool _isWatchingAd = false;
 
 Future<void> _buyAmazonPro() async {
   setState(() => _isLoading = true);
-  final success = await AmazonProService.buyPro();
+  final success = await ProService.buyPro();
   setState(() => _isLoading = false);
   if (!mounted) return;
   if (success) {
