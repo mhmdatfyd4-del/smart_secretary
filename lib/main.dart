@@ -2413,45 +2413,41 @@ class _SplashScreenState extends State<SplashScreen> {
           
           // النقط المتحركة
           const Positioned(
-            bottom: 80,
-            left: 0,
-            right: 0,
-            child: Center(child: AnimatedDots()),
-          ),
+          const Positioned(
+  bottom: 150,
+  left: 0,
+  right: 0,
+  child: Center(child: AnimatedDots()),
+),
 
-          // اسم الاستوديو ورقم الإصدار تحت خالص
-          Positioned(
-            bottom: 30,
-            left: 0,
-            right: 0,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'الإصدار $_appVersion',
-                  style: const TextStyle(
-                    color: Colors.white54,
-                    fontSize: 12,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                const Text(
-                  'تطوير: كيميت ستوديو', // 👈 اسمك هنا
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+Positioned(
+  bottom: 50,
+  left: 0,
+  right: 0,
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Text(
+        'KMT STUDIO',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 3.0,
+        ),
       ),
-    );
-  }
-}
+      const SizedBox(height: 8),
+      Text(
+        'v$_appVersion',
+        style: const TextStyle(
+          color: Colors.white54,
+          fontSize: 12,
+          letterSpacing: 1.0,
+        ),
+      ),
+    ],
+  ),
+),
 
 class AnimatedDots extends StatefulWidget {
   const AnimatedDots({super.key});
