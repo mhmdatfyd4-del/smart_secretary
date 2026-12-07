@@ -6,16 +6,7 @@ class AmazonProService {
   static Future<bool> buyPro() async {
     try {
       await FlutterInappPurchase.instance.initConnection();
-      final products = await FlutterInappPurchase.instance.fetchProducts(
-        skus: [proSku],
-      );
-      if (products.isEmpty) return false;
-      await FlutterInappPurchase.instance.requestPurchase(
-        request: RequestPurchase(
-          skus: [proSku],
-          type: PurchaseType.inapp,
-        ),
-      );
+      await FlutterInappPurchase.instance.requestPurchase(proSku);
       return true;
     } catch (e) {
       return false;
