@@ -12681,8 +12681,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
   int _rewardCount = 0;
 bool _isWatchingAd = false;
 
-  bool _isLoading = false;
-
+  bool get isAmazon => true;
 Future<void> _buyAmazonPro() async {
   setState(() => _isLoading = true);
   final success = await ProService.buyPro();
