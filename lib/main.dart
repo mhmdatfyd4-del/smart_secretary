@@ -7900,6 +7900,10 @@ Future<void> _createAlarmFromVoice(String rawCommand, String cmd) async {
     _activeTimers.add(timer);
   }
 
+String? _resolveNativeSound(String? s) {
+  if (s == 'system_alarm') return 'content://settings/system/alarm_alert';
+  return s;
+}
   Future<void> _scheduleNativeAlarm(
     String taskTitle,
     DateTime scheduledDateTime, {
@@ -7915,7 +7919,7 @@ Future<void> _createAlarmFromVoice(String rawCommand, String cmd) async {
         'timestamp': scheduledDateTime.millisecondsSinceEpoch,
         'prefix': prefix,
         'interval': interval,
-        'soundUri': soundUri,
+        'soundUri': _resolveNativeSound(soundUri),
       });
     } catch (_) {}
   }
