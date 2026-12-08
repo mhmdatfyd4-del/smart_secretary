@@ -9693,7 +9693,8 @@ if (repeat == 'مرة واحدة' || !stillExists) {
             : _buildWeeklyScheduleView(),
       ),
       // الإعلان تحت خالص، مش هيضايق
-      const NativeAdWidget(),
+      // السطر 9696
+if (!_isProUser) const NativeAdWidget(),
     ],
   ),
 ),
