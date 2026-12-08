@@ -2421,35 +2421,35 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Developed by',
-                  style: TextStyle(
-                    color: Colors.white60,
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                const Text(
-                  'KEMET STUDIO',
-                  style: TextStyle(
-                    color: Color(0xFFD4AF37),
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 4.0,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'v$_appVersion',
-                  style: const TextStyle(
-                    color: Colors.white38,
-                    fontSize: 11,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-              ],
+  const Text(
+    'Developed by',
+    style: TextStyle(
+      color: Colors.white60,
+      fontSize: 12,
+      fontStyle: FontStyle.italic,
+      letterSpacing: 1.2,
+    ),
+  ),
+  const SizedBox(height: 2), // 👈 المسافة الصغيرة (بين الكلمتين) - ثابتة
+  const Text(
+    'KEMET STUDIO',
+    style: TextStyle(
+      color: Color(0xFFD4AF37),
+      fontSize: 20,
+      fontWeight: FontWeight.bold,
+      letterSpacing: 4.0,
+    ),
+  ),
+  const SizedBox(height: 2), // 👈 غيرنا دي من 10 لـ 2 (هتنزل الكلمتين لتحت وتوسع اللي فوق)
+  Text(
+    'v$_appVersion',
+    style: const TextStyle(
+      color: Colors.white38,
+      fontSize: 11,
+      letterSpacing: 1.0,
+    ),
+  ),
+],
             ),
           ),
         ],
