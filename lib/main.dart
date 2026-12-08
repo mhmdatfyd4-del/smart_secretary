@@ -2414,7 +2414,7 @@ class _SplashScreenState extends State<SplashScreen> {
           // النقط المتحركة
           const Positioned(
           const Positioned(
-  bottom: 150,
+  bottom: 110,
   left: 0,
   right: 0,
   child: Center(child: AnimatedDots()),
@@ -2437,18 +2437,22 @@ Positioned(
         ),
       ),
       const SizedBox(height: 8),
-      Text(
-        'v$_appVersion',
-        style: const TextStyle(
-          color: Colors.white54,
-          fontSize: 12,
-          letterSpacing: 1.0,
-        ),
+                      Text(
+                  'v$_appVersion',
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 12,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-    ],
-  ),
-),
-
+    );
+  }
+}
 class AnimatedDots extends StatefulWidget {
   const AnimatedDots({super.key});
 
