@@ -264,6 +264,13 @@ class SocialSyncService {
     final me = _auth.currentUser;
     if (me == null) return;
 
+    // 👈 1. التحقق من حالة البرو
+    final prefs = await SharedPreferences.getInstance();
+    final isPro = prefs.getBool('is_pro_user') ?? false;
+    if (!isPro) {
+      throw Exception('PRO_REQUIRED'); // بنرمي إيرور عشان الواجهة تمسكه
+    }
+
     await _db.collection('shared_data').doc(ownerUid).collection(collectionPath).doc(itemId).set({
       ...data,
       'updatedByUid': me.uid,
