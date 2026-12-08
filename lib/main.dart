@@ -2415,7 +2415,7 @@ class _SplashScreenState extends State<SplashScreen> {
           ),
 
           Positioned(
-            bottom: 30,
+            bottom: 20,
             left: 0,
             right: 0,
             child: Column(
@@ -2430,7 +2430,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     letterSpacing: 1.2,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 const Text(
                   'KEMET STUDIO',
                   style: TextStyle(
@@ -2440,7 +2440,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     letterSpacing: 4.0,
                   ),
                 ),
-                const SizedBox(height: 15),
+                const SizedBox(height: 10),
                 Text(
                   'v$_appVersion',
                   style: const TextStyle(
