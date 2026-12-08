@@ -2432,7 +2432,7 @@ class _SplashScreenState extends State<SplashScreen> {
   ),
   const SizedBox(height: 2), // 👈 المسافة الصغيرة (بين الكلمتين) - ثابتة
   const Text(
-    'KMT STUDIO',
+    'KEMET STUDIO',
     style: TextStyle(
       color: Color(0xFFD4AF37),
       fontSize: 20,
