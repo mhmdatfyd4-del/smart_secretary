@@ -2359,15 +2359,12 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    // قراءة رقم الإصدار
     _getVersionInfo();
 
-    // إزالة شاشة الأندرويد الأصلية أول ما الفلاتر يشتغل عشان مفيش "نطة"
     WidgetsBinding.instance.addPostFrameCallback((_) {
       FlutterNativeSplash.remove();
     });
 
-    // الانتقال للشاشة الرئيسية بعد 1.5 ثانية
     Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) {
         Navigator.pushReplacement(
@@ -2390,11 +2387,10 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1B2A4A), // نفس لون شاشة الأندرويد
+      backgroundColor: const Color(0xFF1B2A4A),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // صورة النجوم بتظهر بالتدريج (Fade)
           TweenAnimationBuilder(
             duration: const Duration(milliseconds: 1000),
             tween: Tween<double>(begin: 0.0, end: 1.0),
@@ -2411,33 +2407,31 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
           ),
           
-          // النقط المتحركة
           const Positioned(
-          const Positioned(
-  bottom: 110,
-  left: 0,
-  right: 0,
-  child: Center(child: AnimatedDots()),
-),
+            bottom: 110,
+            left: 0,
+            right: 0,
+            child: Center(child: AnimatedDots()),
+          ),
 
-Positioned(
-  bottom: 50,
-  left: 0,
-  right: 0,
-  child: Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const Text(
-        'KMT STUDIO',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 3.0,
-        ),
-      ),
-      const SizedBox(height: 8),
-                      Text(
+          Positioned(
+            bottom: 50,
+            left: 0,
+            right: 0,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'KMT STUDIO',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 3.0,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
                   'v$_appVersion',
                   style: const TextStyle(
                     color: Colors.white54,
