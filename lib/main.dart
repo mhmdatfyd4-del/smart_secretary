@@ -2415,32 +2415,43 @@ class _SplashScreenState extends State<SplashScreen> {
           ),
 
           Positioned(
-            bottom: 50,
-            left: 0,
-            right: 0,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'KMT STUDIO',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 3.0,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'v$_appVersion',
-                  style: const TextStyle(
-                    color: Colors.white54,
-                    fontSize: 12,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-              ],
-            ),
+  bottom: 30, // 👈 نزلنا الكلام لتحت شوية
+  left: 0,
+  right: 0,
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Text(
+        'Developed by',
+        style: TextStyle(
+          color: Colors.white60, // رمادي فاتح شيك
+          fontSize: 12,
+          fontStyle: FontStyle.italic, // خط مائل بيدي شكل احترافي
+          letterSpacing: 1.2,
+        ),
+      ),
+      const SizedBox(height: 4),
+      const Text(
+        'KEMET STUDIO', // 👈 أو KMT STUDIO زي ما تحب
+        style: TextStyle(
+          color: Color(0xFFD4AF37), // 👈 اللون الذهبي المستوحى من الصورة
+          fontSize: 20, // كبرنا الخط شوية
+          fontWeight: FontWeight.bold,
+          letterSpacing: 4.0,
+        ),
+      ),
+      const SizedBox(height: 15), // 👈 مسافة عشان ننزل رقم الإصدار لتحت
+      Text(
+        'v$_appVersion',
+        style: const TextStyle(
+          color: Colors.white38, // لون باهت عشان ميزنقش على الاسم
+          fontSize: 11,
+          letterSpacing: 1.0,
+        ),
+      ),
+    ],
+  ),
+),
           ),
         ],
       ),
