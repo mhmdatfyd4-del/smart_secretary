@@ -526,7 +526,7 @@ class AppSettings {
     this.greetingEnabled = true,
     this.adhanAlertEnabled = true,
     this.showAboveLockScreen = false,
-    this.shakeMode = 'app_open',
+    this.shakeMode = 'off', 
     this.muteBeep = true,
     this.voiceGender = 'ذكر',
     this.defaultInterval = 'كل 10 ثواني',
@@ -4943,6 +4943,7 @@ void dispose() {
   }
 
   Future<void> _startWakeWordLoop() async {
+    if (!_settings.isProUser) return;
     if (_settings.wakeWordMode == 'off') return;
     if (_ignoreNextWakeWordStart) return;
     if (_isListening || _starting || _isRecording) return;
