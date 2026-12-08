@@ -2435,7 +2435,7 @@ class _SplashScreenState extends State<SplashScreen> {
     'KMT STUDIO',
     style: TextStyle(
       color: Color(0xFFD4AF37),
-      fontSize: 20,
+      fontSize: 15,
       fontWeight: FontWeight.bold,
       letterSpacing: 4.0,
     ),
