@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -27,7 +28,10 @@ class AlarmService : Service(), TextToSpeech.OnInitListener {
     private var isTtsReady = false
     private var pendingText: String? = null
     private var wakeLock: PowerManager.WakeLock? = null
+    
     private var mediaPlayer: MediaPlayer? = null
+    private var currentRingtone: Ringtone? = null
+    
     private var customSoundUri: String? = null
     private var showOnScreen = true
     private var currentTitle: String = ""
@@ -42,12 +46,20 @@ class AlarmService : Service(), TextToSpeech.OnInitListener {
                 wakeLock?.acquire(60 * 1000L)
             }
 
+            // إيقاف أي صوت قديم قبل تشغيل الجديد عشان مفيش تداخل
+            mediaPlayer?.release()
+            mediaPlayer = null
+            currentRingtone?.stop()
+            currentRingtone = null
+
             val hasCustomSound = !customSoundUri.isNullOrEmpty() && customSoundUri != "default" && customSoundUri != "null"
             if (hasCustomSound) {
                 playCustomSound(customSoundUri!!) 
             } else {
                 speakTts(currentPrefix, currentTitle)
             }
+            
+            // لو المستخدم مختار وقت تكرار (سواء 5 ثواني، 10، 30، أو ساعة) هيفضل يكرر
             if (intervalSeconds > 0) {
                 handler.postDelayed(this, intervalSeconds * 1000L)
             }
@@ -56,7 +68,7 @@ class AlarmService : Service(), TextToSpeech.OnInitListener {
 
     companion object {
         private const val TAG = "AlarmService"
-        const val CHANNEL_ID = "secretary_native_alarm_v6"
+        const val CHANNEL_ID = "secretary_native_alarm_v8" // غيرنا الرقم عشان نضمن إن القناة بتتحدث
         const val NOTIF_ID = 99001
         const val EXTRA_TITLE = "title"
         const val EXTRA_PREFIX = "prefix"
@@ -78,22 +90,18 @@ class AlarmService : Service(), TextToSpeech.OnInitListener {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // 👈 التعديل الأساسي: لما "إلغاء" يتضغط من الإشعار
         if (intent?.action == ACTION_CANCEL) {
             try {
                 val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
                 prefs.edit().remove("flutter.pending_alarm").apply()
-                // 👈 علم إن المايك متوقف بسبب إلغاء المنبه
                 prefs.edit().putBoolean("flutter.wake_word_paused_by_alarm", true).apply()
             } catch (_: Exception) {}
             
-            // 👈 إيقاف الـ WakeWordService مباشرة (ده الحل الأساسي للمشكلة)
             try {
                 val wakeIntent = Intent(this, WakeWordService::class.java)
                 stopService(wakeIntent)
             } catch (_: Exception) {}
             
-            // 👈 إرسال broadcast لـ Flutter عشان يقفل الـ dialog والمايك
             try {
                 sendBroadcast(Intent("com.m7md.secretary_app.ALARM_STOPPED_BY_NOTIFICATION"))
             } catch (_: Exception) {}
@@ -185,6 +193,8 @@ class AlarmService : Service(), TextToSpeech.OnInitListener {
         mediaPlayer?.stop()
         mediaPlayer?.release() 
         mediaPlayer = null      
+        currentRingtone?.stop()
+        currentRingtone = null
         stopForeground(true)
         stopSelf()
     }
@@ -192,21 +202,65 @@ class AlarmService : Service(), TextToSpeech.OnInitListener {
     private fun playCustomSound(uriStr: String) {
         try {
             mediaPlayer?.release()
-            val uri: Uri = if (uriStr.startsWith("raw://")) {
-                val resName = uriStr.replace("raw://", "")
+            mediaPlayer = null
+            currentRingtone?.stop()
+            currentRingtone = null
+
+            val fixedUriStr = if (uriStr == "system_alarm") {
+                "content://settings/system/alarm_alert"
+            } else uriStr
+
+            val uri: Uri = if (fixedUriStr.startsWith("raw://")) {
+                val resName = fixedUriStr.replace("raw://", "")
                 val resId = resources.getIdentifier(resName, "raw", packageName)
                 if (resId != 0) Uri.parse("android.resource://$packageName/$resId")
                 else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            } else Uri.parse(uriStr)
-
-            mediaPlayer = MediaPlayer().apply {
-                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                setDataSource(this@AlarmService, uri)
-                isLooping = true 
-                prepare()
-                start()
+            } else {
+                Uri.parse(fixedUriStr)
             }
-        } catch (e: Exception) { speakTts(DEFAULT_PREFIX, "تنبيه هام") }
+
+            // بنجرب نشغل بالـ MediaPlayer الأول عشان نقدر نتحكم في "مرة واحدة"
+            try {
+                mediaPlayer = MediaPlayer().apply {
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    )
+                    setDataSource(this@AlarmService, uri)
+                    
+                    // لو فيه وقت تكرار، نخليه يكرر نفسه لحد ما الوقت يخلص
+                    // لو مرة واحدة، نخليه يرن لآخره وبعدين يقفل
+                    isLooping = intervalSeconds > 0 
+                    
+                    prepare()
+                    start()
+                }
+                
+                if (intervalSeconds == 0) {
+                    mediaPlayer?.setOnCompletionListener {
+                        stopAlarmAndSelf()
+                    }
+                }
+            } catch (e: Exception) {
+                // لو فشل (مثلاً صلاحيات)، بنستخدم RingtoneManager
+                Log.e(TAG, "MediaPlayer failed, using RingtoneManager", e)
+                currentRingtone = RingtoneManager.getRingtone(this, uri)
+                currentRingtone?.let {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        it.audioAttributes = AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build()
+                    }
+                    it.play()
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error playing sound: ${e.message}")
+            speakTts(DEFAULT_PREFIX, "تنبيه هام")
+        }
     }
 
     private fun speakTts(prefix: String, text: String) {
@@ -267,7 +321,9 @@ class AlarmService : Service(), TextToSpeech.OnInitListener {
 
     override fun onDestroy() {
         stopAlarmAndSelf()
-        tts?.shutdown(); mediaPlayer?.release()
+        tts?.shutdown()
+        mediaPlayer?.release()
+        currentRingtone?.stop()
         if (wakeLock?.isHeld == true) wakeLock?.release()
         super.onDestroy()
     }
