@@ -12931,7 +12931,7 @@ Widget build(BuildContext context) {
                 const SizedBox(height: 15),
 
                 // 2. ميزة مشاركة المهام واليوميات (تم نقلها لهنا مباشرة)
-                _buildFeatureRow(Icons.group, 'مشاركة المهام واليوميات مع الأصدقاء', 'شارك مهامك، منبهاتك، ويومياتك مع أصدقائك بتحكم كامل في الصلاحيات'),
+                _buildFeatureRow(Icons.group, 'مشاركة المهام واليوميات مع الأصدقاء', 'أضف وعدل وشارك مهامك، منبهاتك، ويومياتك مع أصدقائك بتحكم كامل في الصلاحيات'),
                 
                 const Divider(color: Colors.white24, height: 30), // فاصل شيك
 
