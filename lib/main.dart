@@ -12639,7 +12639,7 @@ const SizedBox(height: 5),
 // ══════════════════════════════════════════════════════
 // 🎉 PremiumScreen
 // ══════════════════════════════════════════════════════
-const bool kIsAmazon = true;
+const bool kIsAmazon = false;
 class PremiumScreen extends StatefulWidget {
   final VoidCallback onActivated;
   const PremiumScreen({super.key, required this.onActivated});
