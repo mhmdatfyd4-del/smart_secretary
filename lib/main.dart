@@ -12868,115 +12868,128 @@ void _watchAdForProDay() {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
-      appBar: AppBar(
-  title: const Text('النسخة البرو 👑', style: TextStyle(color: Color(0xFFC5A059), fontWeight: FontWeight.bold)), // 👈 اللون الذهبي
-  backgroundColor: Colors.transparent, elevation: 0, centerTitle: true,
-  iconTheme: const IconThemeData(color: Color(0xFFC5A059)), // 👈 لون سهم الرجوع
-),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          children: [
-            Center(
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(colors: [Color(0xFFC5A059), Color(0xFFE8C07B)]),
-                  boxShadow: [BoxShadow(color: const Color(0xFFC5A059).withOpacity(0.4), blurRadius: 20, spreadRadius: 5)],
-                ),
-                child: const Icon(Icons.workspace_premium, size: 70, color: Colors.white),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text('ارتقِ بتجربتك مع السكرتير الشخصي', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
-            const SizedBox(height: 10),
-            const Text('ادفع مرة واحدة فقط، واستمتع بكل المميزات مدى الحياة!', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: Color(0xFFC5A059), fontWeight: FontWeight.bold)),
-            const SizedBox(height: 30),
-            // 👇 كارت المميزات الجديد
-            Container(
+Widget build(BuildContext context) {
+  return Scaffold(
+    backgroundColor: const Color(0xFF0F172A),
+    appBar: AppBar(
+      title: const Text('النسخة البرو 👑', style: TextStyle(color: Color(0xFFC5A059), fontWeight: FontWeight.bold)),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      centerTitle: true,
+      iconTheme: const IconThemeData(color: Color(0xFFC5A059)),
+    ),
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(20.0),
+      child: Column(
+        children: [
+          Center(
+            child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF1B2A4A),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFC5A059).withOpacity(0.3), width: 1),
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(colors: [Color(0xFFC5A059), Color(0xFFE8C07B)]),
+                boxShadow: [BoxShadow(color: const Color(0xFFC5A059).withOpacity(0.4), blurRadius: 20, spreadRadius: 5)],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                          Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.block, color: Color(0xFFFFC5A059), size: 22),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    'إزالة الإعلانات بالكامل',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 5),
-                  Text(
-                    'تجربة استخدام هادئة وبدون أي بانر أو إعلانات داخل التطبيق',
-                    style: TextStyle(color: Colors.white70),
-                  ),
-                ],
-              ),
+              child: const Icon(Icons.workspace_premium, size: 70, color: Colors.white),
             ),
-          ],
-        ),
-        const SizedBox(height: 12),
-                  const Row(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    Icon(Icons.record_voice_over, color: Color(0xFFC5A059), size: 30),
-    SizedBox(width: 10),
-    Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('أكثر من 80 أمر صوتي ذكي', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-          SizedBox(height: 5),
-          Text('(تحكم كامل في التطبيق باستخدام الصوت)', style: TextStyle(color: Color(0xFFC5A059), fontSize: 14, fontWeight: FontWeight.bold)),
-          SizedBox(height: 2),
-          Text('يدعم أكثر من 1200 مفردة مختلفة ولهجة مصرية', style: TextStyle(color: Colors.white70, fontSize: 12)),
-        ],
-      ),
-    ),
-  ],
-),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'مش محتاج تلمس الشاشة. نادي "يا سكرتير" وتحدث معه كأنه إنسان حقيقي — ينفذ أوامرك ويرد عليك:',
-                    style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.5),
-                  ),
-                  const SizedBox(height: 15),
-                  _buildBulletPoint('🗓️ إدارة المواعيد والمنبهات:', ' "فكرني بكرة 8 الصبح"، "عدل الموعد لـ 9"، "امسح منبهات النهاردة".'),
-                  _buildBulletPoint('🗣️ التحكم في المنبه بالصوت:', ' "وقف المنبه"، "صحيت"، "أجله 10 دقايق"، "فكرني بعد نص ساعة".'),
-                  _buildBulletPoint('🕌 مواقيت الصلاة والأذان:', ' "امتى أذان الفجر؟"، "فاضل كام على العصر؟"، "فكرني قبل المغرب بنص ساعة".'),
-                  _buildBulletPoint('📝 اليوميات والمهام:', ' "اكتب في يومياتي إني خلصت الشغل"، "ضيف مهمة جديدة"، "اقرا يومية امبارح".'),
-                  _buildBulletPoint('📅 الجدول الأسبوعي:', ' "ضيف موعد يوم السبت 5 العصر"، "عندي ايه بكرة؟"، "الغي جدول النهاردة".'),
-                  _buildBulletPoint('⚙️ تغيير الإعدادات بصوتك:', ' "غير اسمك لـ أحمد"، "خلي صوتك أسرع"، "فعل الوضع الليلي"، "غير نغمة المنبه".'),
-                  _buildBulletPoint('📿 التسبيح والأذكار:', ' "سبحان الله 33 مرة"، "العداد كام؟"، "صفري التسبيح"، "وضع الأذكار".'),
-                  _buildBulletPoint('🗣️ محادثة وردود ذكية:', ' "إزيك؟"، "قولي نكتة"، "قولي لغز"، "انت مين؟"، "ادعيلي"، "بحبك"، "أنا تعبان"، "قوليلي الساعة كام".'),
-                  const Divider(color: Colors.white24, height: 30),
-                  _buildFeatureRow(Icons.vibration, 'تشغيل الهز', 'نادي السكرتير بهز الهاتف'),
-_buildFeatureRow(Icons.mic_external_on, 'النداء الدائم', 'نادي السكرتير بصوتك في أي وقت'),
-                  _buildFeatureRow(Icons.vibration, 'إيقاف التسجيل بالهز', 'تحكم سريع أثناء تسجيل الصوتيات'),
-                  _buildFeatureRow(Icons.alarm, 'إيقاف وتأجيل المنبه بالصوت', 'تحكم كامل في المنبه حتى لو إيدك مشغولة'),
-                  _buildFeatureRow(Icons.music_note, 'نغمات حصرية للمنبهات', 'أصوات مرعب، آيفون، وصحيان قوي تناسب جميع الاحتياجات'),
-                  _buildFeatureRow(Icons.face, 'تخصيص السكرتير', 'غير الاسم والصورة حسب ذوقك'),
-                  _buildFeatureRow(Icons.lock, 'قفل اليوميات السري', 'أمان تام لخصوصيتك بكلمة سر'),
-                ],
-              ),
+          ),
+          const SizedBox(height: 20),
+          const Text('ارتقِ بتجربتك مع السكرتير الشخصي', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
+          const SizedBox(height: 10),
+          const Text('ادفع مرة واحدة فقط، واستمتع بكل المميزات مدى الحياة!', textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: Color(0xFFC5A059), fontWeight: FontWeight.bold)),
+          const SizedBox(height: 30),
+          
+          // 👇 كارت المميزات
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1B2A4A),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFC5A059).withOpacity(0.3), width: 1),
             ),
-            const SizedBox(height: 30),
-            if (!kIsAmazon) ...[
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 1. إزالة الإعلانات
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.block, color: Color(0xFFFFC5A059), size: 22),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text('إزالة الإعلانات بالكامل', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                          SizedBox(height: 5),
+                          Text('تجربة استخدام هادئة وبدون أي بانر أو إعلانات داخل التطبيق', style: TextStyle(color: Colors.white70)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 15),
+
+                // 2. ميزة مشاركة المهام واليوميات (تم نقلها لهنا مباشرة)
+                _buildFeatureRow(Icons.group, 'مشاركة المهام واليوميات مع الأصدقاء', 'شارك مهامك، منبهاتك، ويومياتك مع أصدقائك بتحكم كامل في الصلاحيات'),
+                
+                const Divider(color: Colors.white24, height: 30), // فاصل شيك
+
+                // 3. الأوامر الصوتية
+                const Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.record_voice_over, color: Color(0xFFC5A059), size: 30),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('أكثر من 80 أمر صوتي ذكي', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                          SizedBox(height: 5),
+                          Text('(تحكم كامل في التطبيق باستخدام الصوت)', style: TextStyle(color: Color(0xFFC5A059), fontSize: 14, fontWeight: FontWeight.bold)),
+                          SizedBox(height: 2),
+                          Text('يدعم أكثر من 1200 مفردة مختلفة ولهجة مصرية', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'مش محتاج تلمس الشاشة. نادي "يا سكرتير" وتحدث معه كأنه إنسان حقيقي — ينفذ أوامرك ويرد عليك:',
+                  style: TextStyle(color: Colors.white70, fontSize: 13, height: 1.5),
+                ),
+                const SizedBox(height: 15),
+                
+                // 4. باقي المميزات الصوتية
+                _buildBulletPoint('🗓️ إدارة المواعيد والمنبهات:', ' "فكرني بكرة 8 الصبح"، "عدل الموعد لـ 9"، "امسح منبهات النهاردة".'),
+                _buildBulletPoint('🗣️ التحكم في المنبه بالصوت:', ' "وقف المنبه"، "صحيت"، "أجله 10 دقايق"، "فكرني بعد نص ساعة".'),
+                _buildBulletPoint('🕌 مواقيت الصلاة والأذان:', ' "امتى أذان الفجر؟"، "فاضل كام على العصر؟"، "فكرني قبل المغرب بنص ساعة".'),
+                _buildBulletPoint('📝 اليوميات والمهام:', ' "اكتب في يومياتي إني خلصت الشغل"، "ضيف مهمة جديدة"، "اقرا يومية امبارح".'),
+                _buildBulletPoint('📅 الجدول الأسبوعي:', ' "ضيف موعد يوم السبت 5 العصر"، "عندي ايه بكرة؟"، "الغي جدول النهاردة".'),
+                _buildBulletPoint('⚙️ تغيير الإعدادات بصوتك:', ' "غير اسمك لـ أحمد"، "خلي صوتك أسرع"، "فعل الوضع الليلي"، "غير نغمة المنبه".'),
+                _buildBulletPoint('📿 التسبيح والأذكار:', ' "سبحان الله 33 مرة"، "العداد كام؟"، "صفري التسبيح"، "وضع الأذكار".'),
+                _buildBulletPoint('🗣️ محادثة وردود ذكية:', ' "إزيك؟"، "قولي نكتة"، "قولي لغز"، "انت مين؟"، "ادعيلي"، "بحبك"، "أنا تعبان"، "قوليلي الساعة كام".'),
+                
+                const Divider(color: Colors.white24, height: 30),
+                
+                // 5. المميزات الإضافية
+                _buildFeatureRow(Icons.vibration, 'تشغيل الهز', 'نادي السكرتير بهز الهاتف'),
+                _buildFeatureRow(Icons.mic_external_on, 'النداء الدائم', 'نادي السكرتير بصوتك في أي وقت'),
+                _buildFeatureRow(Icons.vibration, 'إيقاف التسجيل بالهز', 'تحكم سريع أثناء تسجيل الصوتيات'),
+                _buildFeatureRow(Icons.alarm, 'إيقاف وتأجيل المنبه بالصوت', 'تحكم كامل في المنبه حتى لو إيدك مشغولة'),
+                _buildFeatureRow(Icons.music_note, 'نغمات حصرية للمنبهات', 'أصوات مرعب، آيفون، وصحيان قوي تناسب جميع الاحتياجات'),
+                _buildFeatureRow(Icons.face, 'تخصيص السكرتير', 'غير الاسم والصورة حسب ذوقك'),
+                _buildFeatureRow(Icons.lock, 'قفل اليوميات السري', 'أمان تام لخصوصيتك بكلمة سر'),
+              ],
+            ),
+          ),
+          
+          const SizedBox(height: 30),
+          
+          // 👇 جزء الدفع (بيختلف حسب المنصة)
+          if (!kIsAmazon) ...[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
               decoration: BoxDecoration(color: const Color(0xFFC5A059), borderRadius: BorderRadius.circular(50)),
@@ -12989,6 +13002,8 @@ _buildFeatureRow(Icons.mic_external_on, 'النداء الدائم', 'نادي �
                 ],
               ),
             ),
+          ],
+   
             const SizedBox(height: 30),
             // 👇 زرار الواتساب بـ FaIcon
             ElevatedButton.icon(
