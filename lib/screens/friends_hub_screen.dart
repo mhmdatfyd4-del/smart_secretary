@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/social_sync_service.dart';
 import 'share_with_friend_screen.dart';
 import 'shared_by_friend_screen.dart';
@@ -179,7 +180,20 @@ class _FriendsHubScreenState extends State<FriendsHubScreen> with SingleTickerPr
                 trailing: Wrap(
                   spacing: 4,
                   children: [
-                    IconButton(icon: const Icon(Icons.check, color: Colors.green), onPressed: () => SocialSyncService.instance.acceptFriendRequest(doc.id)),
+                    IconButton(
+                      icon: const Icon(Icons.check, color: Colors.green), 
+                      onPressed: () async {
+                        try {
+                          await SocialSyncService.instance.acceptFriendRequest(doc.id);
+                        } catch (e) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('عذراً، قبول طلبات الصداقة متاح للبرو فقط.'), backgroundColor: Colors.red),
+                            );
+                          }
+                        }
+                      }
+                    ),
                     IconButton(icon: const Icon(Icons.close, color: Colors.orange), onPressed: () => SocialSyncService.instance.removeRequestOrFriend(doc.id)),
                     IconButton(icon: const Icon(Icons.block, color: Colors.red), onPressed: () => SocialSyncService.instance.blockUserFromRequest(doc.id)),
                   ],
@@ -256,9 +270,17 @@ class _FriendsHubScreenState extends State<FriendsHubScreen> with SingleTickerPr
                   ? const Text('أنت')
                   : ElevatedButton(
                       onPressed: () async {
-                        await SocialSyncService.instance.sendFriendRequest(_foundUser!['uid'] as String);
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال طلب الصداقة')));
+                        try {
+                          await SocialSyncService.instance.sendFriendRequest(_foundUser!['uid'] as String);
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال طلب الصداقة')));
+                        } catch (e) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('عذراً، إرسال طلبات الصداقة متاح للبرو فقط.'), backgroundColor: Colors.red),
+                            );
+                          }
+                        }
                       },
                       child: const Text('إرسال طلب'),
                     ),
