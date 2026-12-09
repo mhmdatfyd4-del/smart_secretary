@@ -53,7 +53,7 @@ class _FriendRequestsMailButtonState extends State<FriendRequestsMailButton> {
               // شارة PRO نصية صغيرة جداً (تظهر فقط لو المستخدم مش برو)
               if (!_isPro && !_isLoading)
                 const Positioned(
-                  bottom: -2,
+                  bottom: -4,
                   right: -8,
                   child: Text(
                     'PRO',
