@@ -101,7 +101,6 @@ class _SharedByFriendViewScreenState extends State<SharedByFriendViewScreen> wit
 
     final id = docId ?? 'task_${DateTime.now().millisecondsSinceEpoch}';
     
-    // 👈 التعديل هنا: إضافة try-catch
     try {
       await SocialSyncService.instance.upsertSharedItemFromFriend(
         ownerUid: widget.ownerUid,
@@ -161,7 +160,6 @@ class _SharedByFriendViewScreenState extends State<SharedByFriendViewScreen> wit
                       TextButton(
                         onPressed: () async {
                           Navigator.pop(ctx);
-                          // 👈 التعديل هنا كمان
                           try {
                             await SocialSyncService.instance.upsertSharedItemFromFriend(
                               ownerUid: widget.ownerUid, collectionPath: 'diaries', itemId: doc.id,
