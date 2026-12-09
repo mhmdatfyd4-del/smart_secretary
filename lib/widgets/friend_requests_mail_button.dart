@@ -50,31 +50,23 @@ class _FriendRequestsMailButtonState extends State<FriendRequestsMailButton> {
             children: [
               const Icon(Icons.mail_outline),
               
-              // شارة PRO (تظهر فقط لو المستخدم مش برو)
+              // شارة PRO نصية صغيرة جداً (تظهر فقط لو المستخدم مش برو)
               if (!_isPro && !_isLoading)
-                Positioned(
-                  bottom: -4,
+                const Positioned(
+                  bottom: -2,
                   right: -8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD4AF37),
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: Colors.white, width: 0.8),
-                    ),
-                    child: const Text(
-                      'PRO',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 7,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
+                  child: Text(
+                    'PRO',
+                    style: TextStyle(
+                      color: Color(0xFFD4AF37), // لون ذهبي
+                      fontSize: 8, // حجم صغير جداً
+                      fontWeight: FontWeight.w900, // خط عريض جداً عشان يبان
+                      fontStyle: FontStyle.italic, // خط مائل عشان الفخامة
                     ),
                   ),
                 ),
 
-              // عداد الإشعارات
+              // عداد الإشعارات (اللي كان موجود)
               if (count > 0)
                 Positioned(
                   right: -4, top: -4,
