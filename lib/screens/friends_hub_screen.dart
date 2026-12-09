@@ -63,7 +63,7 @@ class _FriendsHubScreenState extends State<FriendsHubScreen> with SingleTickerPr
       }
     } catch (_) {
       if (!mounted) return;
-      setState(() { _searching = false; _searchError = 'تعذّر التحميل'; });
+      setState(() { _searching = false; _searchError = 'حدث خطأ أثناء البحث، يرجى المحاولة لاحقاً.'; });
     }
   }
 
@@ -86,13 +86,21 @@ class _FriendsHubScreenState extends State<FriendsHubScreen> with SingleTickerPr
 
   Widget _buildFriendsTab(String myUid) {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance.collection('friend_requests').where('status', isEqualTo: 'accepted').snapshots(),
+      // 👇 تعديل الاستعلام ليقبل من الفايرباص
+      stream: FirebaseFirestore.instance.collection('friend_requests')
+          .where('status', isEqualTo: 'accepted')
+          .where(Filter.or(
+            Filter('fromUid', isEqualTo: myUid),
+            Filter('toUid', isEqualTo: myUid)
+          ))
+          .snapshots(),
       builder: (context, snap) {
-        if (snap.hasError) return const Center(child: Text('تعذّر التحميل'));
+        if (snap.hasError) return const Center(child: Text('حدث خطأ في تحميل الأصدقاء'));
         if (!snap.hasData) return const Center(child: CircularProgressIndicator());
 
-        final docs = snap.data!.docs.where((d) => d.data()['fromUid'] == myUid || d.data()['toUid'] == myUid).toList();
-        if (docs.isEmpty) return const Center(child: Text('لا يوجد أصدقاء بعد'));
+        final docs = snap.data!.docs;
+        // 👇 تعديل الرسالة لتكون ودودة
+        if (docs.isEmpty) return const Center(child: Text('لا يوجد أصدقاء حالياً'));
 
         return ListView.builder(
           itemCount: docs.length,
@@ -153,9 +161,15 @@ class _FriendsHubScreenState extends State<FriendsHubScreen> with SingleTickerPr
 
   Widget _buildRequestsTab(String myUid) {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance.collection('friend_requests').snapshots(),
+      // 👇 تعديل الاستعلام ليقبل من الفايرباص
+      stream: FirebaseFirestore.instance.collection('friend_requests')
+          .where(Filter.or(
+            Filter('fromUid', isEqualTo: myUid),
+            Filter('toUid', isEqualTo: myUid)
+          ))
+          .snapshots(),
       builder: (context, snap) {
-        if (snap.hasError) return const Center(child: Text('تعذّر التحميل'));
+        if (snap.hasError) return const Center(child: Text('حدث خطأ في تحميل الطلبات'));
         if (!snap.hasData) return const Center(child: CircularProgressIndicator());
 
         final incoming = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
@@ -170,52 +184,62 @@ class _FriendsHubScreenState extends State<FriendsHubScreen> with SingleTickerPr
           else if (d['toUid'] == myUid && status == 'blocked') blockedByMe.add(doc);
         }
 
+        if (incoming.isEmpty && outgoing.isEmpty && blockedByMe.isEmpty) {
+          return const Center(child: Text('لا توجد طلبات أو حظر حالياً'));
+        }
+
         return ListView(
           padding: const EdgeInsets.all(12),
           children: [
-            const Text('طلبات وصلتلك', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            ...incoming.map((doc) => Card(
-              child: ListTile(
-                title: Text('طلب من: ${doc.data()['fromUid']}'),
-                trailing: Wrap(
-                  spacing: 4,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.check, color: Colors.green), 
-                      onPressed: () async {
-                        try {
-                          await SocialSyncService.instance.acceptFriendRequest(doc.id);
-                        } catch (e) {
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('عذراً، قبول طلبات الصداقة متاح للبرو فقط.'), backgroundColor: Colors.red),
-                            );
+            if (incoming.isNotEmpty) ...[
+              const Text('طلبات وصلتلك', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              ...incoming.map((doc) => Card(
+                child: ListTile(
+                  title: Text('طلب من: ${doc.data()['fromUid']}'),
+                  trailing: Wrap(
+                    spacing: 4,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.check, color: Colors.green), 
+                        onPressed: () async {
+                          try {
+                            await SocialSyncService.instance.acceptFriendRequest(doc.id);
+                          } catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('عذراً، قبول طلبات الصداقة متاح للبرو فقط.'), backgroundColor: Colors.red),
+                              );
+                            }
                           }
                         }
-                      }
-                    ),
-                    IconButton(icon: const Icon(Icons.close, color: Colors.orange), onPressed: () => SocialSyncService.instance.removeRequestOrFriend(doc.id)),
-                    IconButton(icon: const Icon(Icons.block, color: Colors.red), onPressed: () => SocialSyncService.instance.blockUserFromRequest(doc.id)),
-                  ],
+                      ),
+                      IconButton(icon: const Icon(Icons.close, color: Colors.orange), onPressed: () => SocialSyncService.instance.removeRequestOrFriend(doc.id)),
+                      IconButton(icon: const Icon(Icons.block, color: Colors.red), onPressed: () => SocialSyncService.instance.blockUserFromRequest(doc.id)),
+                    ],
+                  ),
                 ),
-              ),
-            )),
-            const SizedBox(height: 12),
-            const Text('طلبات إنت بعتها', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            ...outgoing.map((doc) => Card(
-              child: ListTile(
-                title: Text('إلى: ${doc.data()['toUid']}'),
-                trailing: TextButton(onPressed: () => SocialSyncService.instance.removeRequestOrFriend(doc.id), child: const Text('إلغاء')),
-              ),
-            )),
-            const SizedBox(height: 12),
-            const Text('المحظورين', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            ...blockedByMe.map((doc) => Card(
-              child: ListTile(
-                title: Text(doc.data()['fromUid'] as String),
-                trailing: TextButton(onPressed: () => SocialSyncService.instance.removeRequestOrFriend(doc.id), child: const Text('شيل الحظر')),
-              ),
-            )),
+              )),
+              const SizedBox(height: 12),
+            ],
+            if (outgoing.isNotEmpty) ...[
+              const Text('طلبات إنت بعتها', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              ...outgoing.map((doc) => Card(
+                child: ListTile(
+                  title: Text('إلى: ${doc.data()['toUid']}'),
+                  trailing: TextButton(onPressed: () => SocialSyncService.instance.removeRequestOrFriend(doc.id), child: const Text('إلغاء')),
+                ),
+              )),
+              const SizedBox(height: 12),
+            ],
+            if (blockedByMe.isNotEmpty) ...[
+              const Text('المحظورين', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              ...blockedByMe.map((doc) => Card(
+                child: ListTile(
+                  title: Text(doc.data()['fromUid'] as String),
+                  trailing: TextButton(onPressed: () => SocialSyncService.instance.removeRequestOrFriend(doc.id), child: const Text('شيل الحظر')),
+                ),
+              )),
+            ],
           ],
         );
       },
