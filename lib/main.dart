@@ -380,6 +380,7 @@ void main() async {
   ));
 }
 
+
 Future<void> _initNotifications() async {
   const AndroidInitializationSettings androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
   const InitializationSettings initSettings = InitializationSettings(android: androidInit);
