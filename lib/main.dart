@@ -1012,229 +1012,241 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ),
   ],
 ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // 👇 كارت الحساب الشخصي
-GestureDetector(
-  onTap: () {
-    final now = DateTime.now();
-    if (_lastSecretTap == null || now.difference(_lastSecretTap!).inSeconds > 2) {
-      _secretTapCount = 0;
-    }
-    _lastSecretTap = now;
-    _secretTapCount++;
-    if (_secretTapCount >= 5) {
-      _secretTapCount = 0;
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const SecretCodeGenerator()),
-      );
-    }
-  },
-  child: Card(
-  elevation: 2,
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-  child: Padding(
-    padding: const EdgeInsets.all(16),
-    child: Column(
-      children: [
-        if (FirebaseAuth.instance.currentUser != null) ...[
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.account_circle, color: Color(0xFF1B2A4A), size: 40),
-            title: Text(
-              FirebaseAuth.instance.currentUser?.displayName ?? 'مستخدم',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            subtitle: Text(
-              FirebaseAuth.instance.currentUser?.email ?? '',
-              style: const TextStyle(fontSize: 13, color: Colors.blueGrey),
-            ),
-          ),
-          const Divider(),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.password, color: Colors.blue),
-            title: const Text('تغيير كلمة المرور', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-            onTap: () async {
-              final user = FirebaseAuth.instance.currentUser;
-              if (user != null && user.email != null) {
-                try {
-                  await FirebaseAuth.instance.sendPasswordResetEmail(email: user.email!);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('تم إرسال رابط تغيير كلمة المرور إلى بريدك'), backgroundColor: Colors.green),
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('حدث خطأ: $e'), backgroundColor: Colors.red));
-                  }
-                }
-              }
-            },
-          ),
-          // 👇 زرار الأجهزة المتصلة (بيظهر بس لو فيه أكتر من جهاز)
-StreamBuilder<DocumentSnapshot>(
-  stream: FirebaseAuth.instance.currentUser != null
-      ? FirebaseFirestore.instance.collection('users').doc(FirebaseAuth.instance.currentUser!.uid).snapshots()
-      : const Stream.empty(),
-  builder: (context, snapshot) {
-    if (snapshot.hasData) {
-      final data = snapshot.data!.data() as Map<String, dynamic>? ?? {};
-      final devices = data['devices'] as Map<String, dynamic>? ?? {};
-      if (devices.length > 1) { // بيظهر بس لو 2 أو أكتر
-        return Column(
-          children: [
-            const Divider(),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.devices, color: Colors.green),
-              title: const Text('الأجهزة المتصلة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-              onTap: () => _showManageDevicesDialog(),
-            ),
-          ],
-        );
-      }
-    }
-    return const SizedBox.shrink();
-  },
-),
-          const Divider(),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.widgets, color: Color(0xFFC5A059)),
-            title: const Text('ويدجت الشاشة الرئيسية', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 14),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HomeWidgetSettingsScreen())),
-          ),
-          const Divider(),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text('تسجيل الخروج', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.red)),
-            onTap: () async {
-              bool? confirm = await showDialog<bool>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  title: const Text('تسجيل الخروج'),
-                  content: const Text('هل أنت متأكد أنك تريد تسجيل الخروج؟'),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('خروج', style: TextStyle(color: Colors.white)),
-                    ),
-                  ],
-                ),
-              );
-              if (confirm == true) {
-  await FirebaseAuth.instance.signOut();
-  const storage = FlutterSecureStorage();
-  await storage.delete(key: 'is_pro_user');
-
-  final prefs = await SharedPreferences.getInstance();
-  await prefs.remove('is_pro_user'); // 👈 السطر الجديد
-
-  widget.onAuthChanged();
-  if (mounted) setState(() {});
-              }
-            },
-          ),
-        ] else ...[
-          const Row(
-            children: [
-              Icon(Icons.account_circle, color: Colors.grey, size: 40),
-              SizedBox(width: 12),
-              Text('حسابك الشخصي', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.grey)),
-            ],
-          ),
-          const SizedBox(height: 15),
-          const Text('سجل دخولك أو أنشئ حساباً جديداً للاستفادة من النسخة البرو وإدارة الأجهزة.', style: TextStyle(fontSize: 13, color: Colors.grey)),
-          const SizedBox(height: 15),
-         Row(
+body: ListView(
+  padding: const EdgeInsets.all(16),
   children: [
-    Expanded(
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1B2A4A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-        onPressed: () async {
-          // 👇 زرار تسجيل الدخول بيفتح الشاشة عادي
-          await Navigator.push(context, MaterialPageRoute(builder: (_) => LoginScreen()));
-          widget.onAuthChanged();
-          if (mounted) setState(() {});
-        },
-        child: const Text('تسجيل الدخول', style: TextStyle(color: Colors.white, fontSize: 13)),
-      ),
-    ),
-    const SizedBox(width: 10),
-    Expanded(
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFC5A059), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
-        onPressed: () async {
-          // 👇 زرار إنشاء حساب بيفتح الشاشة على وضع التسجيل مباشرة
-          await Navigator.push(context, MaterialPageRoute(builder: (_) => LoginScreen(startInRegisterMode: true)));
-          widget.onAuthChanged();
-          if (mounted) setState(() {});
-        },
-        child: const Text('إنشاء حساب', style: TextStyle(color: Colors.black, fontSize: 13, fontWeight: FontWeight.bold)),
-      ),
-    ),
-  ],
-)
-        ]
-      ],
-    ),
-  ),
-),
-  ),
-const SizedBox(height: 12),
-          // 👇 بانر الترقية للبرو
-          if (!widget.isProUser) ...[
-            Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF1B2A4A), Color(0xFF2C3E50)], begin: Alignment.topRight, end: Alignment.bottomLeft),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 8, offset: const Offset(0, 4))],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: widget.onUpgrade,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.workspace_premium, color: Color(0xFFC5A059), size: 40),
-                        const SizedBox(width: 15),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('ترقية للنسخة البرو 👑', style: TextStyle(color: Color(0xFFC5A059), fontSize: 18, fontWeight: FontWeight.bold)),
-                              SizedBox(height: 4),
-                              Text('افتح الأوامر الصوتية، النداء الدائم، والمزيد...', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(color: const Color(0xFFC5A059), borderRadius: BorderRadius.circular(20)),
-                          child: const Text('50 ج.م', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14)),
-                        ),
-                      ],
-                    ),
+    // 👇 1. كارت الحساب الشخصي (مع الأجهزة المتصلة)
+    GestureDetector(
+      onTap: () {
+        final now = DateTime.now();
+        if (_lastSecretTap == null || now.difference(_lastSecretTap!).inSeconds > 2) {
+          _secretTapCount = 0;
+        }
+        _lastSecretTap = now;
+        _secretTapCount++;
+        if (_secretTapCount >= 5) {
+          _secretTapCount = 0;
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const SecretCodeGenerator()),
+          );
+        }
+      },
+      child: Card(
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              if (FirebaseAuth.instance.currentUser != null) ...[
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.account_circle, color: Color(0xFF1B2A4A), size: 40),
+                  title: Text(
+                    FirebaseAuth.instance.currentUser?.displayName ?? 'مستخدم',
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  subtitle: Text(
+                    FirebaseAuth.instance.currentUser?.email ?? '',
+                    style: const TextStyle(fontSize: 13, color: Colors.blueGrey),
                   ),
                 ),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.password, color: Colors.blue),
+                  title: const Text('تغيير كلمة المرور', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                  onTap: () async {
+                    final user = FirebaseAuth.instance.currentUser;
+                    if (user != null && user.email != null) {
+                      try {
+                        await FirebaseAuth.instance.sendPasswordResetEmail(email: user.email!);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('تم إرسال رابط تغيير كلمة المرور إلى بريدك'), backgroundColor: Colors.green),
+                          );
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('حدث خطأ: $e'), backgroundColor: Colors.red));
+                        }
+                      }
+                    }
+                  },
+                ),
+                // 👇 زرار الأجهزة المتصلة (بيظهر بس لو فيه أكتر من جهاز)
+                StreamBuilder<DocumentSnapshot>(
+                  stream: FirebaseAuth.instance.currentUser != null
+                      ? FirebaseFirestore.instance.collection('users').doc(FirebaseAuth.instance.currentUser!.uid).snapshots()
+                      : const Stream.empty(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasData) {
+                      final data = snapshot.data!.data() as Map<String, dynamic>? ?? {};
+                      final devices = data['devices'] as Map<String, dynamic>? ?? {};
+                      if (devices.length > 1) { // بيظهر بس لو 2 أو أكتر
+                        return Column(
+                          children: [
+                            const Divider(),
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.devices, color: Colors.green),
+                              title: const Text('الأجهزة المتصلة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                              trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                              onTap: () => _showManageDevicesDialog(),
+                            ),
+                          ],
+                        );
+                      }
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.logout, color: Colors.red),
+                  title: const Text('تسجيل الخروج', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.red)),
+                  onTap: () async {
+                    bool? confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('تسجيل الخروج'),
+                        content: const Text('هل أنت متأكد أنك تريد تسجيل الخروج؟'),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('خروج', style: TextStyle(color: Colors.white)),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true) {
+                      await FirebaseAuth.instance.signOut();
+                      const storage = FlutterSecureStorage();
+                      await storage.delete(key: 'is_pro_user');
+
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.remove('is_pro_user');
+
+                      widget.onAuthChanged();
+                      if (mounted) setState(() {});
+                    }
+                  },
+                ),
+              ] else ...[
+                const Row(
+                  children: [
+                    Icon(Icons.account_circle, color: Colors.grey, size: 40),
+                    SizedBox(width: 12),
+                    Text('حسابك الشخصي', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.grey)),
+                  ],
+                ),
+                const SizedBox(height: 15),
+                const Text('سجل دخولك أو أنشئ حساباً جديداً للاستفادة من النسخة البرو وإدارة الأجهزة.', style: TextStyle(fontSize: 13, color: Colors.grey)),
+                const SizedBox(height: 15),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1B2A4A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+                        onPressed: () async {
+                          await Navigator.push(context, MaterialPageRoute(builder: (_) => LoginScreen()));
+                          widget.onAuthChanged();
+                          if (mounted) setState(() {});
+                        },
+                        child: const Text('تسجيل الدخول', style: TextStyle(color: Colors.white, fontSize: 13)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFC5A059), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+                        onPressed: () async {
+                          await Navigator.push(context, MaterialPageRoute(builder: (_) => LoginScreen(startInRegisterMode: true)));
+                          widget.onAuthChanged();
+                          if (mounted) setState(() {});
+                        },
+                        child: const Text('إنشاء حساب', style: TextStyle(color: Colors.black, fontSize: 13, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                  ],
+                )
+              ]
+            ],
+          ),
+        ),
+      ),
+    ),
+    
+    const SizedBox(height: 12),
+    
+    // 👇 2. بانر الترقية للبرو
+if (!widget.isProUser) ...[
+  Container(
+    margin: const EdgeInsets.only(bottom: 16),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(colors: [Color(0xFF1B2A4A), Color(0xFF2C3E50)], begin: Alignment.topRight, end: Alignment.bottomLeft),
+      borderRadius: BorderRadius.circular(12),
+      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 8, offset: const Offset(0, 4))],
+    ),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: widget.onUpgrade,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            children: [
+              const Icon(Icons.workspace_premium, color: Color(0xFFC5A059), size: 40),
+              const SizedBox(width: 15),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('ترقية للنسخة البرو 👑', style: TextStyle(color: Color(0xFFC5A059), fontSize: 18, fontWeight: FontWeight.bold)),
+                    SizedBox(height: 4),
+                    Text('افتح الأوامر الصوتية، النداء الدائم، والمزيد...', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                  ],
+                ),
               ),
-            ),
-          ],
-          Card(
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: const Color(0xFFC5A059), borderRadius: BorderRadius.circular(20)),
+                // 👇 التعديل هنا: لو أمازون اكتب "ترقية"، غير كده اكتب "50 ج.م"
+                child: Text(
+                  kIsAmazon ? 'ترقية' : '50 ج.م', 
+                  style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  ),
+],
+
+    // 👇 3. كارت الويدجت (تحت البرو مباشرة)
+    Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        leading: const Icon(Icons.widgets, color: Color(0xFFC5A059)),
+        title: const Text('ويدجت الشاشة الرئيسية', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HomeWidgetSettingsScreen())),
+      ),
+    ),
+
+    const SizedBox(height: 12),
+       
+                Card(
             elevation: 2,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             child: Padding(
