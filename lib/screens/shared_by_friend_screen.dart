@@ -100,17 +100,36 @@ class _SharedByFriendViewScreenState extends State<SharedByFriendViewScreen> wit
     if (ok != true || ctrl.text.trim().isEmpty) return;
 
     final id = docId ?? 'task_${DateTime.now().millisecondsSinceEpoch}';
-    await SocialSyncService.instance.upsertSharedItemFromFriend(
-      ownerUid: widget.ownerUid,
-      collectionPath: 'calendar/tasks/items',
-      itemId: id,
-      data: {
-        'id': id, 'title': ctrl.text.trim(), 'dateMs': existingData?['dateMs'] ?? DateTime.now().millisecondsSinceEpoch,
-        'done': existingData?['done'] ?? false, 'alarmEnabled': alarmEnabled,
-      },
-      changeSummary: 'تحديث مهمة: ${ctrl.text.trim()}',
-      alarmTime: alarmEnabled ? DateTime.now().add(const Duration(minutes: 1)) : null,
-    );
+    
+    // 👈 التعديل هنا: إضافة try-catch
+    try {
+      await SocialSyncService.instance.upsertSharedItemFromFriend(
+        ownerUid: widget.ownerUid,
+        collectionPath: 'calendar/tasks/items',
+        itemId: id,
+        data: {
+          'id': id, 'title': ctrl.text.trim(), 'dateMs': existingData?['dateMs'] ?? DateTime.now().millisecondsSinceEpoch,
+          'done': existingData?['done'] ?? false, 'alarmEnabled': alarmEnabled,
+        },
+        changeSummary: 'تحديث مهمة: ${ctrl.text.trim()}',
+        alarmTime: alarmEnabled ? DateTime.now().add(const Duration(minutes: 1)) : null,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حفظ المهمة بنجاح')));
+      }
+    } catch (e) {
+      if (mounted) {
+        if (e.toString().contains('PRO_REQUIRED')) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('عذراً، إضافة المنبهات والمهام للأصدقاء متاحة لنسخة البرو فقط.'), backgroundColor: Colors.red),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('حدث خطأ أثناء حفظ المهمة.'), backgroundColor: Colors.red),
+          );
+        }
+      }
+    }
   }
 
   Widget _buildDiariesTab(FriendShareConfig cfg) {
@@ -142,10 +161,24 @@ class _SharedByFriendViewScreenState extends State<SharedByFriendViewScreen> wit
                       TextButton(
                         onPressed: () async {
                           Navigator.pop(ctx);
-                          await SocialSyncService.instance.upsertSharedItemFromFriend(
-                            ownerUid: widget.ownerUid, collectionPath: 'diaries', itemId: doc.id,
-                            data: {'title': title, 'content': content}, changeSummary: 'مراجعة يومية: $title',
-                          );
+                          // 👈 التعديل هنا كمان
+                          try {
+                            await SocialSyncService.instance.upsertSharedItemFromFriend(
+                              ownerUid: widget.ownerUid, collectionPath: 'diaries', itemId: doc.id,
+                              data: {'title': title, 'content': content}, changeSummary: 'مراجعة يومية: $title',
+                            );
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال التنبيه')));
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              if (e.toString().contains('PRO_REQUIRED')) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('عذراً، هذه الميزة متاحة لنسخة البرو فقط.'), backgroundColor: Colors.red),
+                                );
+                              }
+                            }
+                          }
                         },
                         child: const Text('إرسال تنبيه تعديل'),
                       ),
