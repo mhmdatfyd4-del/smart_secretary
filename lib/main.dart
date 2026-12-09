@@ -13069,7 +13069,7 @@ Stack(
       child: Text(_isWatchingAd
         ? 'جاري تحميل الإعلان...'
         : _rewardCount == 0
-          ? 'تفرج وافتح برو ليوم - 5 إعلانات'
+          ? 'شاهد واحصل على نسخة البرو ليوم كامل - 5 إعلانات'
           : 'إعلان ${5 - _rewardCount} كامل - فاضل',
         style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
       ),
