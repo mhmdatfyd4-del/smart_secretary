@@ -13102,19 +13102,20 @@ Stack(
 ),
             const SizedBox(height: 20),
             // زرار أمازون - بيظهر في أمازون بس
-if (isAmazon)
+if (isAmazon) ...[
   ElevatedButton(
     onPressed: _isLoading ? null : _buyAmazonPro,
     style: ElevatedButton.styleFrom(
       backgroundColor: Colors.green,
       minimumSize: const Size.fromHeight(55),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     child: const Text(
-      'اشتري برو مدى الحياة - 1.49 \$',
+      '1.49 \$ - اشتري برو مدى الحياة',
       style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
     ),
   ),
+],
 if (isAmazon) const SizedBox(height: 12),
             TextButton.icon(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LoginScreen())),
