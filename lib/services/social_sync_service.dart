@@ -146,6 +146,11 @@ class SocialSyncService {
   Future<void> sendFriendRequest(String toUid) async {
     final me = _auth.currentUser;
     if (me == null || me.uid == toUid) return;
+    
+    final prefs = await SharedPreferences.getInstance();
+    final isPro = prefs.getBool('is_pro_user') ?? false;
+    if (!isPro) throw Exception('PRO_REQUIRED');
+
     final docId = '${me.uid}_$toUid';
     await _db.collection('friend_requests').doc(docId).set({
       'fromUid': me.uid,
@@ -156,6 +161,10 @@ class SocialSyncService {
   }
 
   Future<void> acceptFriendRequest(String docId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final isPro = prefs.getBool('is_pro_user') ?? false;
+    if (!isPro) throw Exception('PRO_REQUIRED');
+
     await _db.collection('friend_requests').doc(docId).update({'status': 'accepted'});
   }
 
@@ -264,12 +273,9 @@ class SocialSyncService {
     final me = _auth.currentUser;
     if (me == null) return;
 
-    // 👈 1. التحقق من حالة البرو
     final prefs = await SharedPreferences.getInstance();
     final isPro = prefs.getBool('is_pro_user') ?? false;
-    if (!isPro) {
-      throw Exception('PRO_REQUIRED'); // بنرمي إيرور عشان الواجهة تمسكه
-    }
+    if (!isPro) throw Exception('PRO_REQUIRED');
 
     await _db.collection('shared_data').doc(ownerUid).collection(collectionPath).doc(itemId).set({
       ...data,
