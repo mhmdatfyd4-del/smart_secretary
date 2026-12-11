@@ -211,55 +211,116 @@ class SocialSyncService {
     final me = _auth.currentUser;
     if (me == null) return;
 
+    // 👇 1. البوابة: التأكد من وجود صلاحية مشاركة قبل الرفع (حماية الخصوصية)
+    bool hasCalendarShare = false;
+    bool hasDiaryShare = false;
+
+    try {
+      final permsSnap = await _db.collection('share_permissions').doc(me.uid).collection('friends').get();
+      for (var doc in permsSnap.docs) {
+        if (doc.data()['calendarMode'] != 'none') hasCalendarShare = true;
+        if (doc.data()['diaryMode'] != 'none') hasDiaryShare = true;
+      }
+    } catch (_) {
+      return; // لو مفيش نت أو حصل خطأ، منرفعش حاجة
+    }
+
+    final baseOwner = _db.collection('shared_data').doc(me.uid);
+
+    // لو مفيش مشاركة متفعلة، بطل رفع وامسح أي داتا قديمة
+    if (!hasCalendarShare && !hasDiaryShare) {
+      try {
+        final oldTasks = await baseOwner.collection('calendar').doc('tasks').collection('items').get();
+        for (var d in oldTasks.docs) { d.reference.delete(); }
+        final oldDiaries = await baseOwner.collection('diaries').get();
+        for (var d in oldDiaries.docs) { d.reference.delete(); }
+      } catch (_) {}
+      return; 
+    }
+
     final shareAllDiaries = await getShareAllDiaries();
     final selectedIds = await getSelectedDiaryIds();
 
-    final cleanTasks = tasks.map((t) => {
-      'id': t['id']?.toString() ?? '', 'title': t['title']?.toString() ?? '',
-      'dateMs': t['dateMs'] ?? 0, 'done': t['done'] == true,
-      'alarmEnabled': t['alarmEnabled'] == true, 'alarmHour': t['alarmHour'],
-      'alarmMinute': t['alarmMinute'], 'updatedByUid': me.uid,
-    }).toList();
+    // 👇 2. رفع التقويم (مع قراءة الحقول القديمة من main.dart)
+    if (hasCalendarShare) {
+      final cleanTasks = tasks.map((t) => {
+        'id': t['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        'title': t['task']?.toString() ?? 'مهمة بدون عنوان', 
+        'dateMs': t['scheduled'] ?? 0, 
+        'done': t['done'] == true,
+        'alarmEnabled': t['alarmEnabled'] == true,
+        'alarmHour': t['alarmHour'],
+        'alarmMinute': t['alarmMinute'],
+        'updatedByUid': me.uid,
+      }).toList();
 
-    final cleanSchedules = schedules.map((s) => {
-      'id': s['id']?.toString() ?? '', 'title': s['title']?.toString() ?? '',
-      'dayIndex': s['dayIndex'] ?? 0, 'hour': s['hour'] ?? 0, 'minute': s['minute'] ?? 0,
-      'alarmEnabled': s['alarmEnabled'] == true, 'updatedByUid': me.uid,
-    }).toList();
+      final cleanSchedules = schedules.map((s) => {
+        'id': s['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        'title': s['task']?.toString() ?? 'موعد', 
+        'dayIndex': s['dayIndex'] ?? 0,
+        'hour': s['hour'] ?? 0,
+        'minute': s['minute'] ?? 0,
+        'alarmEnabled': s['alarmEnabled'] == true,
+        'updatedByUid': me.uid,
+      }).toList();
 
-    final cleanOccasions = occasions.map((o) => {
-      'id': o['id']?.toString() ?? '', 'title': o['title']?.toString() ?? '',
-      'dateMs': o['dateMs'] ?? 0, 'alarmEnabled': o['alarmEnabled'] == true, 'updatedByUid': me.uid,
-    }).toList();
+      final cleanOccasions = occasions.map((o) => {
+        'id': o['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        'title': o['task']?.toString() ?? 'مناسبة',
+        'dateMs': o['date'] ?? 0,
+        'alarmEnabled': o['alarmEnabled'] == true,
+        'updatedByUid': me.uid,
+      }).toList();
 
-    final filteredDiaries = diaries.where((d) {
-      final id = d['id']?.toString() ?? '';
-      if (id.isEmpty) return false;
-      return shareAllDiaries ? true : selectedIds.contains(id);
-    }).map((d) => {
-      'id': d['id']?.toString() ?? '', 'title': d['title']?.toString() ?? '',
-      'content': d['content']?.toString() ?? '', 'dateMs': d['dateMs'] ?? 0, 'updatedByUid': me.uid,
-    }).toList();
+      await _replaceCollection(baseOwner.collection('calendar').doc('tasks').collection('items'), cleanTasks);
+      await _replaceCollection(baseOwner.collection('calendar').doc('schedules').collection('items'), cleanSchedules);
+      await _replaceCollection(baseOwner.collection('calendar').doc('occasions').collection('items'), cleanOccasions);
+    }
 
-    final baseOwner = _db.collection('shared_data').doc(me.uid);
-    await _replaceCollection(baseOwner.collection('calendar').doc('tasks').collection('items'), cleanTasks);
-    await _replaceCollection(baseOwner.collection('calendar').doc('schedules').collection('items'), cleanSchedules);
-    await _replaceCollection(baseOwner.collection('calendar').doc('occasions').collection('items'), cleanOccasions);
-    await _replaceCollection(baseOwner.collection('diaries'), filteredDiaries);
+    // 👇 3. رفع اليوميات
+    if (hasDiaryShare) {
+      final filteredDiaries = diaries.where((d) {
+        final id = d['id']?.toString() ?? '';
+        if (id.isEmpty) return false;
+        return shareAllDiaries ? true : selectedIds.contains(id);
+      }).toList();
+      
+      await _replaceCollection(baseOwner.collection('diaries'), filteredDiaries);
+    }
   }
 
+  // 👇 4. تعديل دالة الرفع عشان متتعداش حد 500 عملية وتعمل كراش
   Future<void> _replaceCollection(CollectionReference<Map<String, dynamic>> col, List<Map<String, dynamic>> items) async {
     final existing = await col.get();
-    final batch = _db.batch();
+    
+    var batch = _db.batch();
+    int operationCount = 0;
+
+    Future<void> commitBatchIfNeeded() async {
+      if (operationCount >= 450) { 
+        await batch.commit();
+        batch = _db.batch();
+        operationCount = 0;
+      }
+    }
+
     for (final doc in existing.docs) {
       batch.delete(doc.reference);
+      operationCount++;
+      await commitBatchIfNeeded();
     }
+
     for (var i = 0; i < items.length; i++) {
       final item = items[i];
       final docId = (item['id'] as String).isNotEmpty ? item['id'] as String : 'item_$i';
       batch.set(col.doc(docId), item);
+      operationCount++;
+      await commitBatchIfNeeded();
     }
-    await batch.commit();
+
+    if (operationCount > 0) {
+      await batch.commit();
+    }
   }
 
   Future<void> upsertSharedItemFromFriend({
@@ -291,6 +352,7 @@ class SocialSyncService {
     });
   }
 
+  // 👇 5. تعديل دالة استقبال الإشعارات عشان نمسحها بعد ما نعرضها
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? listenIncomingSharedChanges({
     required FlutterLocalNotificationsPlugin notificationsPlugin,
     required Future<void> Function(String title, DateTime triggerAt) onScheduleLocalAlarm,
@@ -321,6 +383,11 @@ class SocialSyncService {
         if (alarmMs != null && alarmMs > DateTime.now().millisecondsSinceEpoch) {
           await onScheduleLocalAlarm(summary, DateTime.fromMillisecondsSinceEpoch(alarmMs));
         }
+
+        // 👈 مسح الإشعار من الفايرباص عشان ميتكررش
+        try {
+          await _db.collection('shared_changes').doc(me.uid).collection('events').doc(change.doc.id).delete();
+        } catch (_) {}
       }
     });
   }
