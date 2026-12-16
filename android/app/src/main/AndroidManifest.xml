@@ -54,6 +54,16 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-5819304014095466~9244980256"/>
 
+        <!-- 👇 إضافة مهمة لأمازون: مستقبل ردود الشراء الداخلي (IAP) -->
+        <receiver
+            android:name="com.amazon.device.iap.ResponseReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.amazon.inapp.purchasing.NOTIFY"
+                    android:permission="com.amazon.inapp.purchasing.Permission.NOTIFY" />
+            </intent-filter>
+        </receiver>
+
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
@@ -90,7 +100,7 @@
                 android:value="shake_detection" />
         </service>
 
-        <!-- ريسيفر المنبهات (بتاع الكوتلن) -->
+        <!-- ريسيفر المنبهات -->
         <receiver
             android:name=".AlarmReceiver"
             android:exported="false">
@@ -100,7 +110,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- 👈 ريسيفر شبكة الأمان للصوت -->
+        <!-- ريسيفر شبكة الأمان للصوت -->
         <receiver
             android:name=".BootReceiver"
             android:exported="true">
@@ -110,7 +120,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- 👈 ريسيفر الويدجت الجديد (جوه application) -->
+        <!-- ريسيفر الويدجت -->
         <receiver
             android:name=".PrayerTaskWidget"
             android:exported="true"
@@ -127,7 +137,9 @@
 
     </application>
 
+    <!-- 👇 إضافة مهمة لأمازون: تعريف متجر أمازون + خدمات الصوت -->
     <queries>
+        <package android:name="com.amazon.venezia" />
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
