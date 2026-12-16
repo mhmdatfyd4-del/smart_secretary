@@ -46,6 +46,9 @@ dependencies:
   in_app_purchase: ^3.2.0
   home_widget: ^0.6.0
 
+  # 👇 مكتبة الشراء الخاصة بمتجر أمازون
+  amazon_iap: ^0.2.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
