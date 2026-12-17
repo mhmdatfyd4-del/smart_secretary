@@ -4,6 +4,9 @@ import 'package:in_app_purchase/in_app_purchase.dart' as google_iap;
 import 'package:amazon_iap/amazon_iap.dart' as amazon_iap;
 import 'package:shared_preferences/shared_preferences.dart';
 
+// 👇 تعريف المتغير محلياً (أو استورده من ملف الإعدادات إن وجد)
+const bool kIsAmazon = true;
+
 class ProService {
   static const String proSku = 'pro_lifetime_149';
   static const String _prefKey = 'is_pro_user';
@@ -14,17 +17,14 @@ class ProService {
   static bool _amazonInitialized = false;
   static final _purchaseController = StreamController<bool>.broadcast();
 
-  // هذا هو الـ Stream الذي ينتظره main.dart
   static Stream<bool> get onPurchaseResult => _purchaseController.stream;
 
-  // هذه هي الدالة التي يستدعيها main.dart
   static Future<void> init() async {
     if (kIsAmazon && !_amazonInitialized) {
       try {
-        await _amazonIap.setup(); // التهيئة الصحيحة حسب وثائق الحزمة
+        await _amazonIap.setup();
         _amazonInitialized = true;
 
-        // الاستماع لردود أمازون (onPurchaseResponse هو الاسم الصحيح)
         _amazonIap.onPurchaseResponse.listen((event) {
           if (event.requestStatus == amazon_iap.RequestStatus.successful) {
             _markPro().then((_) => _purchaseController.add(true));
@@ -45,7 +45,8 @@ class ProService {
   static Future<bool> _buyAmazon() async {
     try {
       if (!_amazonInitialized) await init();
-      await _amazonIap.getProductData({proSku});
+      // 👇 التصحيح: List وليس Set
+      await _amazonIap.getProductData([proSku]);
       await _amazonIap.purchase(proSku);
       return true;
     } catch (e) {
