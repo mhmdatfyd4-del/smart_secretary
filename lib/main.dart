@@ -379,6 +379,13 @@ void main() async {
   tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
   HijriCalendar.setLocal('ar');
   await _initNotifications();
+  
+  // 👇 تهيئة خدمة الشراء (لازم قبل runApp)
+  try {
+    await ProService.init();
+  } catch (e) {
+    debugPrint('ProService init error: $e');
+  }
 
   final prefs = await SharedPreferences.getInstance();
   bool isFirstTime = prefs.getBool('is_first_time') ?? true;
@@ -400,7 +407,6 @@ void main() async {
     savedIsUserMale: isUserMale,
   ));
 }
-
 
 Future<void> _initNotifications() async {
   const AndroidInitializationSettings androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -12925,17 +12931,41 @@ bool _isWatchingAd = false;
 
 Future<void> _buyAmazonPro() async {
   setState(() => _isLoading = true);
-  final success = await ProService.buyPro();
-  setState(() => _isLoading = false);
-  if (!mounted) return;
-  if (success) {
+
+  try {
+    final sent = await ProService.buyPro();
+
+    if (!sent) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('مقدرناش نبدأ عملية الشراء')),
+      );
+      return;
+    }
+
+    final success = await ProService.onPurchaseResult
+        .first
+        .timeout(const Duration(seconds: 30));
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('مبروك! بقيت برو مدى الحياة')),
+      );
+      setState(() {});
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الشراء مكملش، جرب تاني')),
+      );
+    }
+  } catch (e) {
+    if (!mounted) return;
+    setState(() => _isLoading = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('مبروك! بقيت برو مدى الحياة')),
-    );
-    setState(() {});
-  } else {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('الشراء مكملش، جرب تاني')),
+      const SnackBar(content: Text('انتهت مهلة الشراء، جرب تاني')),
     );
   }
 }
